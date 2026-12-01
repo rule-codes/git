@@ -1,0 +1,10 @@
+# .github/metadata.yaml
+description: "Foundation-free Git repository inspection and safe mutation through the installed Git executable for Swift."
+topics:
+  - compositions
+  - git
+  - version-control
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions
