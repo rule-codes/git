@@ -12,27 +12,24 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Git", targets: ["Git Foundation"])
+        .library(name: "Git", targets: ["Git"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/git-standard", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
     ],
     targets: [
         .target(
-            name: "Git Foundation",
+            name: "Git",
             dependencies: [
-                .product(name: "Git Standard", package: "git-standard"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
-            ],
-            path: "Sources/Git"
+            ]
         ),
         .testTarget(
             name: "Git Tests",
             dependencies: [
-                .target(name: "Git Foundation"),
+                .target(name: "Git"),
                 .product(name: "Path", package: "path"),
             ]
         ),

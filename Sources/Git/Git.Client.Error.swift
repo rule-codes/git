@@ -1,5 +1,3 @@
-public import Git_Standard
-
 extension Git.Client {
     public enum Error: Swift.Error, Sendable, Equatable {
 

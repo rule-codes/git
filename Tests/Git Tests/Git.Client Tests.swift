@@ -1,7 +1,7 @@
 import Path
 import Testing
 
-@testable import Git_Foundation
+@testable import Git
 
 enum `Git.Client Tests` {}
 
