@@ -4,10 +4,11 @@ Use this package when a Swift tool needs to drive the installed `git` on a local
 
 ## Laws
 
-- `Git.Client` runs `git` as a subprocess for every call, with no timeout. By default it uses the first executable `git` on `PATH` when the client is created, and falls back to `/usr/bin/git`, or the standard Git for Windows path.
+- `Git.Client` runs `git` as a subprocess for every call, with no timeout. By default it uses the `git` that `Process.Spawn.Executable.resolve(_:)` finds on `PATH` when the client is created: a regular file with an execute bit, or on Windows a file with an executable extension. When none is found, it falls back to `/usr/bin/git`, or the standard Git for Windows path.
 - A non-zero exit fails with the arguments, the termination and both output streams, with these exceptions. `Git.Client.repository(at:)` returns false for any failing `git` command. `Git.Client.contains(commit:at:)` returns false for exit codes 1 and 128. `Git.Client.ancestor(_:of:at:)` returns false for exit code 1.
 - Text results are trimmed of surrounding spaces, tabs and line breaks. `Git.Client.branch(at:)` returns an empty string on a detached HEAD, and `Git.Client.upstream(_:at:)` returns an empty string for a branch with no upstream.
 - Fetches and clones never fetch tags. A clone names its remote `origin`, and a clone of one branch fetches only that branch.
+- `Git.Client.Worktree.omitted` makes a bare repository. `Git.Client.Checkout.skipped` clones without checking out the branch.
 - A clone with `depth` truncates history only when the remote is a transport URL. Git ignores `depth` for a plain local path, so a shallow local clone needs a `file://` remote.
 - `Git.Merge.Mode.fast` allows only a fast-forward. `Git.Merge.Mode.any` lets Git create a merge commit.
 - `Git.Client.commit(message:at:)` records only what is already staged, under the identity Git is configured with, and returns the new HEAD.
@@ -18,6 +19,8 @@ Use this package when a Swift tool needs to drive the installed `git` on a local
 - Status paths stay raw bytes. They are not decoded, so names with spaces or in any encoding come through unchanged.
 - `Git.Ref.Advertisement.parse(_:)` reads one object ID, a tab and a reference name per line, with lines separated by LF. Empty lines are skipped. A line without exactly one tab is refused.
 - Every parse error carries the byte offset where the problem starts.
+- `Git.Client.count(of:at:)` is the commit count that `git rev-list --count` prints, as a `Cardinal`.
 - `Git.Object.ID` is 40 or 64 hexadecimal digits, so both SHA-1 and SHA-256 IDs are accepted. Upper and lower case are both accepted and kept as given.
 - `Git.Ref.Name` follows the rules of `git check-ref-format` and also needs at least one slash, so a short name such as `main` is refused while `refs/heads/main` is accepted. Non-ASCII names are accepted.
+- The `description` of a `Git.Ref.Name` or a `Git.Object.ID` is its text as Git writes it, so either one can be interpolated into a Git argument.
 - A peeled tag line from a remote, whose name ends in `^{}`, parses as a record under the tag's name with `isPeeled` set; its object is what the annotated tag points to.

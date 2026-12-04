@@ -1,3 +1,4 @@
+public import Cardinal
 public import Path
 private import Process
 
@@ -115,94 +116,31 @@ extension Git.Client {
     }
 }
 
-#if canImport(Darwin)
-    private import Darwin
-#elseif canImport(Glibc)
-    private import Glibc
-#elseif canImport(Musl)
-    private import Musl
-#elseif canImport(WinSDK)
-    private import WinSDK
-#endif
-
 extension Git.Client {
 
+    /// The `git` executable found on `PATH`, or the conventional path when
+    /// none is found.
     public static var installed: Swift.String {
-        for directory in searchDirectories() {
-            for name in executableNames {
-                let candidate = "\(directory)\(separator)\(name)"
-                if isExecutable(candidate) { return candidate }
-            }
+        do throws(Process.Error) {
+            return try Process.Spawn.Executable.resolve(executableName)
+        } catch {
+            return conventionalPath
         }
-        return conventionalPath
     }
 
-    #if os(Windows)
-        static let executableNames = ["git.exe"]
-    #else
-        static let executableNames = ["git"]
-    #endif
+    static let executableName = "git"
 
     #if os(Windows)
         static let conventionalPath = #"C:\Program Files\Git\cmd\git.exe"#
     #else
         static let conventionalPath = "/usr/bin/git"
     #endif
-
-    #if os(Windows)
-        static let separator: Swift.String = #"\"#
-    #else
-        static let separator: Swift.String = "/"
-    #endif
-
-    #if os(Windows)
-        static let pathListSeparator: Swift.Character = ";"
-    #else
-        static let pathListSeparator: Swift.Character = ":"
-    #endif
-
-    static func searchDirectories() -> [Swift.String] {
-        guard let path = environmentValue("PATH") else { return [] }
-        return
-            path
-            .split(separator: pathListSeparator, omittingEmptySubsequences: true)
-            .map(Swift.String.init)
-    }
-
-    static func isExecutable(_ path: Swift.String) -> Swift.Bool {
-        #if os(Windows)
-            return path.withCString(encodedAs: UTF16.self) { wide in
-                let attributes = unsafe GetFileAttributesW(wide)
-                guard attributes != DWORD.max else { return false }
-                return attributes & DWORD(FILE_ATTRIBUTE_DIRECTORY) == 0
-            }
-        #else
-            return path.withCString { unsafe access($0, X_OK) == 0 }
-        #endif
-    }
-
-    static func environmentValue(_ name: Swift.String) -> Swift.String? {
-        #if os(Windows)
-            return name.withCString(encodedAs: UTF16.self) { wide -> Swift.String? in
-
-                let capacity = unsafe GetEnvironmentVariableW(wide, nil, 0)
-                guard capacity > 0 else { return nil }
-                var buffer = [WCHAR](repeating: 0, count: Swift.Int(capacity))
-                let written = unsafe GetEnvironmentVariableW(wide, &buffer, capacity)
-                guard written > 0, written < capacity else { return nil }
-                return Swift.String(decoding: buffer[..<Swift.Int(written)], as: UTF16.self)
-            }
-        #else
-            guard let value = unsafe getenv(name) else { return nil }
-            return unsafe Swift.String(cString: value)
-        #endif
-    }
 }
 
 extension Git.Client {
-    public func initialize(at directory: Path::Path, bare: Swift.Bool) throws(Error) {
+    public func initialize(at directory: Path::Path, worktree: Worktree) throws(Error) {
         var arguments = ["init"]
-        if bare {
+        if worktree == .omitted {
             arguments.append("--bare")
         }
         arguments.append(directory.string)
@@ -215,7 +153,7 @@ extension Git.Client {
         into destination: Git.Ref.Name? = nil,
         at directory: Path::Path
     ) throws(Error) {
-        let specification = destination.map { "\(ref.rawValue):\($0.rawValue)" } ?? ref.rawValue
+        let specification = destination.map { "\(ref):\($0)" } ?? ref.description
         _ = try bytes(["fetch", "--no-tags", remote, specification], at: directory)
     }
 
@@ -225,7 +163,7 @@ extension Git.Client {
         into destination: Git.Ref.Name,
         at directory: Path::Path
     ) throws(Error) {
-        let specification = "\(object.rawValue):\(destination.rawValue)"
+        let specification = "\(object):\(destination)"
         _ = try bytes(["fetch", "--no-tags", remote, specification], at: directory)
     }
 
@@ -251,9 +189,9 @@ extension Git.Client {
     public func clone(
         _ remote: Swift.String,
         branch: Swift.String? = nil,
-        depth: Swift.Int? = nil,
-        bare: Swift.Bool = false,
-        checkout: Swift.Bool = true,
+        depth: Cardinal? = nil,
+        worktree: Worktree = .created,
+        checkout: Checkout = .performed,
         to directory: Path::Path
     ) throws(Error) {
         var arguments = ["clone", "--origin", "origin", "--no-tags"]
@@ -263,10 +201,10 @@ extension Git.Client {
         if let depth {
             arguments += ["--depth", "\(depth)"]
         }
-        if bare {
+        if worktree == .omitted {
             arguments.append("--bare")
         }
-        if !checkout {
+        if checkout == .skipped {
             arguments.append("--no-checkout")
         }
         arguments += [remote, directory.string]
@@ -277,7 +215,7 @@ extension Git.Client {
         detached object: Git.Object.ID,
         at directory: Path::Path
     ) throws(Error) {
-        _ = try bytes(["checkout", "--detach", object.rawValue], at: directory)
+        _ = try bytes(["checkout", "--detach", object.description], at: directory)
     }
 
     public func `switch`(_ branch: Swift.String, at directory: Path::Path) throws(Error) {
@@ -318,7 +256,7 @@ extension Git.Client {
         _ remote: Swift.String,
         ref: Git.Ref.Name
     ) throws(Error) -> Git.Ref.Advertisement {
-        let arguments = ["ls-remote", "--refs", "--exit-code", remote, ref.rawValue]
+        let arguments = ["ls-remote", "--refs", "--exit-code", remote, ref.description]
         let result = try result(arguments)
         switch result.termination {
         case .exited(code: 0):
@@ -401,7 +339,7 @@ extension Git.Client {
         commit object: Git.Object.ID,
         at directory: Path::Path
     ) throws(Error) -> Swift.Bool {
-        let arguments = ["cat-file", "-e", "\(object.rawValue)^{commit}"]
+        let arguments = ["cat-file", "-e", "\(object)^{commit}"]
         let result = try result(arguments, at: directory)
         switch result.termination {
         case .exited(code: 0):
@@ -424,19 +362,20 @@ extension Git.Client {
         of object: Git.Object.ID,
         at directory: Path::Path
     ) throws(Error) -> Git.Object.ID {
-        let value = try text(["rev-parse", "\(object.rawValue)^{tree}"], at: directory)
+        let value = try text(["rev-parse", "\(object)^{tree}"], at: directory)
         guard let tree = Git.Object.ID(rawValue: value) else {
             throw .object(value)
         }
         return tree
     }
 
-    public func count(_ range: Swift.String, at directory: Path::Path) throws(Error) -> Swift.Int {
+    /// The number of commits in `range`, as `git rev-list --count` gives it.
+    public func count(of range: Swift.String, at directory: Path::Path) throws(Error) -> Cardinal {
         let value = try text(["rev-list", "--count", range], at: directory)
-        guard let count = Swift.Int(value) else {
+        guard let count = Swift.UInt(value) else {
             throw .count(value)
         }
-        return count
+        return Cardinal(count)
     }
 
     public func ancestor(
@@ -444,7 +383,7 @@ extension Git.Client {
         of descendant: Git.Object.ID,
         at directory: Path::Path
     ) throws(Error) -> Swift.Bool {
-        let arguments = ["merge-base", "--is-ancestor", ancestor.rawValue, descendant.rawValue]
+        let arguments = ["merge-base", "--is-ancestor", ancestor.description, descendant.description]
         let result = try result(arguments, at: directory)
         switch result.termination {
         case .exited(code: 0):
@@ -473,5 +412,80 @@ extension Git.Client {
         } catch {
             throw .status(error)
         }
+    }
+}
+
+extension Git.Client {
+    @available(*, deprecated, message: "rewrite: initialize(at: $0, worktree: $1 ? .omitted : .created)")
+    public func initialize(at directory: Path::Path, bare: Swift.Bool) throws(Error) {
+        try initialize(at: directory, worktree: bare ? .omitted : .created)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: clone($0, branch: $1, depth: Cardinal($2), worktree: $3 ? .omitted : .created, checkout: $4 ? .performed : .skipped, to: $5)"
+    )
+    public func clone(
+        _ remote: Swift.String,
+        branch: Swift.String? = nil,
+        depth: Swift.Int?,
+        bare: Swift.Bool = false,
+        checkout: Swift.Bool = true,
+        to directory: Path::Path
+    ) throws(Error) {
+        try clone(
+            remote,
+            branch: branch,
+            depth: depth.map { Cardinal(Swift.UInt(clamping: $0)) },
+            worktree: bare ? .omitted : .created,
+            checkout: checkout ? .performed : .skipped,
+            to: directory
+        )
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: clone($0, branch: $1, worktree: $2 ? .omitted : .created, checkout: $3 ? .performed : .skipped, to: $4)"
+    )
+    public func clone(
+        _ remote: Swift.String,
+        branch: Swift.String? = nil,
+        bare: Swift.Bool,
+        checkout: Swift.Bool = true,
+        to directory: Path::Path
+    ) throws(Error) {
+        try clone(
+            remote,
+            branch: branch,
+            worktree: bare ? .omitted : .created,
+            checkout: checkout ? .performed : .skipped,
+            to: directory
+        )
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: clone($0, branch: $1, checkout: $2 ? .performed : .skipped, to: $3)"
+    )
+    public func clone(
+        _ remote: Swift.String,
+        branch: Swift.String? = nil,
+        checkout: Swift.Bool,
+        to directory: Path::Path
+    ) throws(Error) {
+        try clone(
+            remote,
+            branch: branch,
+            checkout: checkout ? .performed : .skipped,
+            to: directory
+        )
+    }
+
+    @available(*, deprecated, renamed: "count(of:at:)")
+    public func count(_ range: Swift.String, at directory: Path::Path) throws(Error) -> Swift.Int {
+        Swift.Int(clamping: try count(of: range, at: directory))
     }
 }

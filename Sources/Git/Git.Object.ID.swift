@@ -25,3 +25,8 @@ extension Git.Object {
         }
     }
 }
+
+extension Git.Object.ID: CustomStringConvertible {
+    /// The text as Git writes it.
+    public var description: String { rawValue }
+}

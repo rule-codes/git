@@ -51,3 +51,8 @@ extension Git.Ref {
         }
     }
 }
+
+extension Git.Ref.Name: CustomStringConvertible {
+    /// The text as Git writes it.
+    public var description: String { rawValue }
+}

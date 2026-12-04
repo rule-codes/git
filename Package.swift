@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "Git", targets: ["Git"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
     ],
@@ -22,6 +23,7 @@ let package = Package(
         .target(
             name: "Git",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
             ]
@@ -30,6 +32,7 @@ let package = Package(
             name: "Git Tests",
             dependencies: [
                 .target(name: "Git"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
             ]
         ),
