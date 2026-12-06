@@ -157,14 +157,21 @@ extension Git.Client {
         _ = try bytes(["fetch", "--no-tags", remote, specification], at: directory)
     }
 
+    /// Fetches the commit `object` from `remote` into the ref `destination`. A `depth` fetches that many
+    /// commits of its history (`--depth`); like a clone's, it holds only for a transport remote.
     public func fetch(
         _ remote: Swift.String,
         object: Git.Object.ID,
         into destination: Git.Ref.Name,
+        depth: Cardinal? = nil,
         at directory: Path::Path
     ) throws(Error) {
-        let specification = "\(object):\(destination)"
-        _ = try bytes(["fetch", "--no-tags", remote, specification], at: directory)
+        var arguments = ["fetch", "--no-tags"]
+        if let depth {
+            arguments += ["--depth", "\(depth)"]
+        }
+        arguments += [remote, "\(object):\(destination)"]
+        _ = try bytes(arguments, at: directory)
     }
 
     public func merge(
@@ -216,6 +223,12 @@ extension Git.Client {
         at directory: Path::Path
     ) throws(Error) {
         _ = try bytes(["checkout", "--detach", object.description], at: directory)
+    }
+
+    /// Points the branch `name` at `object`, made when it is not there and moved when it is (`git branch --force`).
+    /// The branch checked out cannot be moved.
+    public func branch(_ name: Swift.String, at object: Git.Object.ID, in directory: Path::Path) throws(Error) {
+        _ = try bytes(["branch", "--force", name, object.description], at: directory)
     }
 
     public func `switch`(_ branch: Swift.String, at directory: Path::Path) throws(Error) {

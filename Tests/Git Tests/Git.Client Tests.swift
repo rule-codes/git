@@ -224,6 +224,36 @@ extension `Git.Client Tests` {
             #expect(try client.count(of: "HEAD", at: shallow) == 1)
             #expect(try Git.Fixture.read(try Git.Fixture.path(shallow, "Fixture.txt")) == "third\n")
         }
+
+        @Test
+        func `a depth fetch of one commit takes that commit alone, and a branch can point at it`() throws {
+            let root = try Git.Fixture.makeRoot()
+            let source = try Git.Fixture.path(root, "source")
+            let target = try Git.Fixture.path(root, "target")
+
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: source, worktree: .created)
+            try command(client, ["config", "user.email", "workspace@swift.institute"], at: source)
+            try command(client, ["config", "user.name", "Workspace Tests"], at: source)
+            let fixture = try Git.Fixture.path(source, "Fixture.txt")
+            var commits: [Git.Object.ID] = []
+            for revision in ["first", "second", "third"] {
+                try Git.Fixture.write("\(revision)\n", to: fixture)
+                try client.add(["Fixture.txt"], at: source)
+                commits.append(try client.commit(message: revision, at: source))
+            }
+
+            try client.initialize(at: target, worktree: .created)
+            try client.fetch("file://\(source)", object: commits[1], into: try Git.Ref.Name("refs/remotes/origin/main"), depth: .one, at: target)
+            try client.checkout(detached: commits[1], at: target)
+            try client.branch("main", at: commits[1], in: target)
+            #expect(try client.head(at: target) == commits[1])
+            #expect(try client.head("main", at: target) == commits[1])
+            #expect(try client.count(of: "HEAD", at: target) == 1)
+            #expect(try Git.Fixture.read(try Git.Fixture.path(target, "Fixture.txt")) == "second\n")
+        }
     }
 }
 
