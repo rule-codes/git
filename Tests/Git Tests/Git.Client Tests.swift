@@ -196,6 +196,40 @@ extension `Git.Client Tests` {
         }
 
         @Test
+        func `adding all stages new and removed files, and the patch and the staged paths say what changed`() throws {
+            let root = try Git.Fixture.makeRoot()
+            let source = try Git.Fixture.path(root, "source")
+
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: source, worktree: .created)
+            try command(client, ["config", "user.email", "workspace@swift.institute"], at: source)
+            try command(client, ["config", "user.name", "Workspace Tests"], at: source)
+            try Git.Fixture.write("kept\n", to: try Git.Fixture.path(source, "Kept.txt"))
+            try Git.Fixture.write("gone\n", to: try Git.Fixture.path(source, "Gone.txt"))
+            try client.add(at: source)
+            _ = try client.commit(message: "first", at: source)
+
+            try client.add(at: source)
+            #expect(try client.patch(at: source).isEmpty)
+            #expect(try client.staged(at: source).isEmpty)
+
+            try command(client, ["rm", "-q", "Gone.txt"], at: source)
+            try Git.Fixture.write("kept, changed\n", to: try Git.Fixture.path(source, "Kept.txt"))
+            try Git.Fixture.write("new\n", to: try Git.Fixture.path(source, "New.txt"))
+            try client.add(at: source)
+            #expect(try client.staged(at: source) == ["Gone.txt", "Kept.txt", "New.txt"])
+            let patch = Swift.String(decoding: try client.patch(at: source), as: UTF8.self)
+            #expect(patch.contains("+kept, changed"))
+            #expect(patch.contains("deleted file mode"))
+            #expect(patch.contains("new file mode"))
+
+            try client.remote("origin", url: "https://example.com/owner/name", at: source)
+            #expect(try client.remote("origin", at: source) == "https://example.com/owner/name")
+        }
+
+        @Test
         func `a depth clone over a transport remote truncates history`() throws {
             let root = try Git.Fixture.makeRoot()
             let source = try Git.Fixture.path(root, "source")

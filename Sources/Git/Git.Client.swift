@@ -248,6 +248,28 @@ extension Git.Client {
         _ = try bytes(["add", "--"] + paths, at: directory)
     }
 
+    /// Stages every change of the worktree: changed, new and removed files (`git add --all`).
+    public func add(at directory: Path::Path) throws(Error) {
+        _ = try bytes(["add", "--all"], at: directory)
+    }
+
+    /// The staged changes as one patch that `git apply` takes back, binary files included; empty when nothing
+    /// is staged.
+    public func patch(at directory: Path::Path) throws(Error) -> [UInt8] {
+        try bytes(["diff", "--cached", "--binary"], at: directory)
+    }
+
+    /// The paths the staged changes touch, relative to the top of the worktree.
+    public func staged(at directory: Path::Path) throws(Error) -> [Swift.String] {
+        let output = try bytes(["diff", "--cached", "--name-only", "-z"], at: directory)
+        return output.split(separator: 0).map { Swift.String(decoding: $0, as: UTF8.self) }
+    }
+
+    /// Adds the remote `name` with the fetch URL `url`.
+    public func remote(_ name: Swift.String, url: Swift.String, at directory: Path::Path) throws(Error) {
+        _ = try bytes(["remote", "add", name, url], at: directory)
+    }
+
     /// Records the staged changes as one commit with `message` under the
     /// configured identity, and returns the new `HEAD`.
     ///
