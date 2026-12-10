@@ -1,5 +1,5 @@
 extension Git.Status {
-    public struct Entry: Sendable, Equatable {
+    @frozen public struct Entry: Sendable, Equatable {
         public let index: Code
         public let tree: Code
         public let path: [UInt8]

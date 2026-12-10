@@ -1,6 +1,6 @@
 extension Git.Ref {
 
-    public struct Name: Sendable, Equatable, Hashable, RawRepresentable {
+    @frozen public struct Name: Sendable, Equatable, Hashable, RawRepresentable {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {
@@ -53,6 +53,5 @@ extension Git.Ref {
 }
 
 extension Git.Ref.Name: CustomStringConvertible {
-    /// The text as Git writes it.
     public var description: String { rawValue }
 }

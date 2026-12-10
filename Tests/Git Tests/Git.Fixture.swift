@@ -4,12 +4,10 @@ import Path
 @testable import Git
 
 extension Git {
-    /// Temporary directories and files for the tests, made with Foundation.
     enum Fixture {}
 }
 
 extension Git.Fixture {
-    /// A Foundation or `Path` failure, with its text.
     struct Error: Swift.Error, CustomStringConvertible {
         let description: Swift.String
     }
@@ -28,7 +26,6 @@ extension Git.Fixture {
         do {
             try FileManager.default.removeItem(atPath: path.string)
         } catch {
-            // A directory that is already gone needs no cleanup.
         }
     }
 

@@ -1,11 +1,9 @@
 extension Git.Ref {
 
-    public struct Advertisement: Sendable, Equatable {
+    @frozen public struct Advertisement: Sendable, Equatable {
         public let object: Git.Object.ID
         public let name: Git.Ref.Name
 
-        /// Whether this record is a peeled tag line, `<name>^{}` in `git ls-remote` output:
-        /// `object` is then what the annotated tag `name` points to, not the tag itself.
         public let isPeeled: Bool
 
         public init(object: Git.Object.ID, name: Git.Ref.Name, isPeeled: Bool = false) {

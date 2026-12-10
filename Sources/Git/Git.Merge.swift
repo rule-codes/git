@@ -1,4 +1,4 @@
 extension Git {
 
-    public enum Merge: Sendable {}
+    @frozen public enum Merge: Sendable {}
 }

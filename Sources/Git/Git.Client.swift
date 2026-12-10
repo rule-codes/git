@@ -1,10 +1,10 @@
 public import Cardinal
 public import Path
-private import Process
+internal import Process
 
 extension Git {
 
-    public struct Client: Sendable {
+    @frozen public struct Client: Sendable {
         public let executable: Swift.String
 
         public init(executable: Swift.String = Git.Client.installed) {
@@ -41,7 +41,7 @@ extension Git.Client {
         guard output.status == .exited(code: 0) else {
             throw .command(
                 arguments: arguments,
-                termination: termination(output.status),
+                termination: output.status,
                 stdout: output.stdout ?? [],
                 stderr: output.stderr ?? []
             )
@@ -49,26 +49,13 @@ extension Git.Client {
         return output.stdout ?? []
     }
 
-    private func termination(_ status: Process.Status) -> Termination {
-        switch status {
-        case .exited(let code):
-            return .exited(code: code)
-
-        case .signaled(let signal):
-            return .signaled(signal: signal)
-
-        case .stopped(let signal):
-            return .stopped(signal: signal)
-        }
-    }
-
     internal func result(
         _ arguments: [Swift.String],
         at directory: Path::Path? = nil
-    ) throws(Error) -> (termination: Termination, stdout: [UInt8], stderr: [UInt8]) {
+    ) throws(Error) -> (termination: Process.Status, stdout: [UInt8], stderr: [UInt8]) {
         let output = try execute(arguments, at: directory)
         return (
-            termination: termination(output.status),
+            termination: output.status,
             stdout: output.stdout ?? [],
             stderr: output.stderr ?? []
         )
@@ -118,8 +105,6 @@ extension Git.Client {
 
 extension Git.Client {
 
-    /// The `git` executable found on `PATH`, or the conventional path when
-    /// none is found.
     public static var installed: Swift.String {
         do throws(Process.Error) {
             return try Process.Spawn.Executable.resolve(executableName)
@@ -157,8 +142,6 @@ extension Git.Client {
         _ = try bytes(["fetch", "--no-tags", remote, specification], at: directory)
     }
 
-    /// Fetches the commit `object` from `remote` into the ref `destination`. A `depth` fetches that many
-    /// commits of its history (`--depth`); like a clone's, it holds only for a transport remote.
     public func fetch(
         _ remote: Swift.String,
         object: Git.Object.ID,
@@ -187,12 +170,6 @@ extension Git.Client {
         _ = try bytes(arguments, at: directory)
     }
 
-    /// Clones `remote` into `directory`.
-    ///
-    /// A `depth` truncates history to that many commits of the cloned
-    /// branch (`--depth`, which implies `--single-branch`). Git honours it
-    /// only for a transport remote: a plain local path ignores it, so a
-    /// local shallow clone spells its remote `file://<path>`.
     public func clone(
         _ remote: Swift.String,
         branch: Swift.String? = nil,
@@ -225,8 +202,6 @@ extension Git.Client {
         _ = try bytes(["checkout", "--detach", object.description], at: directory)
     }
 
-    /// Points the branch `name` at `object`, made when it is not there and moved when it is (`git branch --force`).
-    /// The branch checked out cannot be moved.
     public func branch(_ name: Swift.String, at object: Git.Object.ID, in directory: Path::Path) throws(Error) {
         _ = try bytes(["branch", "--force", name, object.description], at: directory)
     }
@@ -243,37 +218,27 @@ extension Git.Client {
         _ = try bytes(["branch", "--set-upstream-to=\(upstream)", branch], at: directory)
     }
 
-    /// Stages exactly `paths` (relative to `directory`) for the next commit.
     public func add(_ paths: [Swift.String], at directory: Path::Path) throws(Error) {
         _ = try bytes(["add", "--"] + paths, at: directory)
     }
 
-    /// Stages every change of the worktree: changed, new and removed files (`git add --all`).
     public func add(at directory: Path::Path) throws(Error) {
         _ = try bytes(["add", "--all"], at: directory)
     }
 
-    /// The staged changes as one patch that `git apply` takes back, binary files included; empty when nothing
-    /// is staged.
     public func patch(at directory: Path::Path) throws(Error) -> [UInt8] {
         try bytes(["diff", "--cached", "--binary"], at: directory)
     }
 
-    /// The paths the staged changes touch, relative to the top of the worktree.
     public func staged(at directory: Path::Path) throws(Error) -> [Swift.String] {
         let output = try bytes(["diff", "--cached", "--name-only", "-z"], at: directory)
         return output.split(separator: 0).map { Swift.String(decoding: $0, as: UTF8.self) }
     }
 
-    /// Adds the remote `name` with the fetch URL `url`.
     public func remote(_ name: Swift.String, url: Swift.String, at directory: Path::Path) throws(Error) {
         _ = try bytes(["remote", "add", name, url], at: directory)
     }
 
-    /// Records the staged changes as one commit with `message` under the
-    /// configured identity, and returns the new `HEAD`.
-    ///
-    /// Only what is staged is committed; nothing is staged implicitly.
     public func commit(
         message: Swift.String,
         at directory: Path::Path
@@ -404,7 +369,6 @@ extension Git.Client {
         return tree
     }
 
-    /// The number of commits in `range`, as `git rev-list --count` gives it.
     public func count(of range: Swift.String, at directory: Path::Path) throws(Error) -> Cardinal {
         let value = try text(["rev-list", "--count", range], at: directory)
         guard let count = Swift.UInt(value) else {

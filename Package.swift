@@ -34,6 +34,7 @@ let package = Package(
                 .target(name: "Git"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
+                .product(name: "Process", package: "process"),
             ]
         ),
     ],

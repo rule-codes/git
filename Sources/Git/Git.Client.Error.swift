@@ -1,10 +1,12 @@
+public import Process
+
 extension Git.Client {
-    public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Sendable, Equatable {
 
         case execution(executable: Swift.String, reason: Swift.String)
         case command(
             arguments: [Swift.String],
-            termination: Termination,
+            termination: Process.Status,
             stdout: [UInt8],
             stderr: [UInt8]
         )

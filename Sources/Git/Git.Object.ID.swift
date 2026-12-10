@@ -1,6 +1,6 @@
 extension Git.Object {
 
-    public struct ID: Sendable, Equatable, Hashable, RawRepresentable {
+    @frozen public struct ID: Sendable, Equatable, Hashable, RawRepresentable {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {
@@ -27,6 +27,5 @@ extension Git.Object {
 }
 
 extension Git.Object.ID: CustomStringConvertible {
-    /// The text as Git writes it.
     public var description: String { rawValue }
 }

@@ -1,1 +1,1 @@
-public enum Git: Sendable {}
+@frozen public enum Git: Sendable {}
