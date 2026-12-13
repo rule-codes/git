@@ -235,6 +235,8 @@ extension Git.Client {
         return output.split(separator: 0).map { Swift.String(decoding: $0, as: UTF8.self) }
     }
 
+    // swift-linter:disable:next raw concept
+    // REASON: git takes a local path or the scp-like `host:path` as a remote's url; looked at RFC_3986.URI, which refuses both.
     public func remote(_ name: Swift.String, url: Swift.String, at directory: Path::Path) throws(Error) {
         _ = try bytes(["remote", "add", name, url], at: directory)
     }
@@ -411,80 +413,5 @@ extension Git.Client {
         } catch {
             throw .status(error)
         }
-    }
-}
-
-extension Git.Client {
-    @available(*, deprecated, message: "rewrite: initialize(at: $0, worktree: $1 ? .omitted : .created)")
-    public func initialize(at directory: Path::Path, bare: Swift.Bool) throws(Error) {
-        try initialize(at: directory, worktree: bare ? .omitted : .created)
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: clone($0, branch: $1, depth: Cardinal($2), worktree: $3 ? .omitted : .created, checkout: $4 ? .performed : .skipped, to: $5)"
-    )
-    public func clone(
-        _ remote: Swift.String,
-        branch: Swift.String? = nil,
-        depth: Swift.Int?,
-        bare: Swift.Bool = false,
-        checkout: Swift.Bool = true,
-        to directory: Path::Path
-    ) throws(Error) {
-        try clone(
-            remote,
-            branch: branch,
-            depth: depth.map { Cardinal(Swift.UInt(clamping: $0)) },
-            worktree: bare ? .omitted : .created,
-            checkout: checkout ? .performed : .skipped,
-            to: directory
-        )
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: clone($0, branch: $1, worktree: $2 ? .omitted : .created, checkout: $3 ? .performed : .skipped, to: $4)"
-    )
-    public func clone(
-        _ remote: Swift.String,
-        branch: Swift.String? = nil,
-        bare: Swift.Bool,
-        checkout: Swift.Bool = true,
-        to directory: Path::Path
-    ) throws(Error) {
-        try clone(
-            remote,
-            branch: branch,
-            worktree: bare ? .omitted : .created,
-            checkout: checkout ? .performed : .skipped,
-            to: directory
-        )
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: clone($0, branch: $1, checkout: $2 ? .performed : .skipped, to: $3)"
-    )
-    public func clone(
-        _ remote: Swift.String,
-        branch: Swift.String? = nil,
-        checkout: Swift.Bool,
-        to directory: Path::Path
-    ) throws(Error) {
-        try clone(
-            remote,
-            branch: branch,
-            checkout: checkout ? .performed : .skipped,
-            to: directory
-        )
-    }
-
-    @available(*, deprecated, renamed: "count(of:at:)")
-    public func count(_ range: Swift.String, at directory: Path::Path) throws(Error) -> Swift.Int {
-        Swift.Int(clamping: try count(of: range, at: directory))
     }
 }
