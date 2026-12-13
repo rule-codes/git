@@ -415,3 +415,14 @@ extension Git.Client {
         }
     }
 }
+
+extension Git.Client {
+    public func push(
+        _ object: Git.Object.ID,
+        to remote: Swift.String,
+        as ref: Git.Ref.Name,
+        at directory: Path::Path
+    ) throws(Error) {
+        _ = try bytes(["push", "--quiet", remote, "\(object):\(ref)"], at: directory)
+    }
+}
