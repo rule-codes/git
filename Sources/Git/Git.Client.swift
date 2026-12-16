@@ -337,6 +337,13 @@ extension Git.Client {
         return object
     }
 
+    public func head(
+        _ reference: Git.Ref.Name,
+        at directory: Path::Path
+    ) throws(Error) -> Git.Object.ID {
+        try head(reference.description, at: directory)
+    }
+
     public func contains(
         commit object: Git.Object.ID,
         at directory: Path::Path

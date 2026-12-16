@@ -112,7 +112,7 @@ extension `Git.Client Tests` {
             try client.initialize(at: probe, worktree: .omitted)
             let destination = try Git.Ref.Name("refs/probe/main")
             try client.fetch(remote.string, object: second, into: destination, at: probe)
-            #expect(try client.head(destination.rawValue, at: probe) == second)
+            #expect(try client.head(destination, at: probe) == second)
         }
 
         @Test
