@@ -417,6 +417,66 @@ extension Git.Client {
 }
 
 extension Git.Client {
+    public func configure(_ key: Swift.String, _ value: Swift.String, at directory: Path::Path) throws(Error) {
+        _ = try bytes(["config", key, value], at: directory)
+    }
+
+    public func shallow(at directory: Path::Path) throws(Error) -> Swift.Bool {
+        try text(["rev-parse", "--is-shallow-repository"], at: directory) == "true"
+    }
+
+    public func unshallow(_ remote: Swift.String, at directory: Path::Path) throws(Error) {
+        _ = try bytes(["fetch", "--no-tags", "--unshallow", remote], at: directory)
+    }
+
+    public func commits(
+        after start: Git.Object.ID,
+        through end: Git.Object.ID,
+        at directory: Path::Path
+    ) throws(Error) -> [Git.Commit] {
+        let output = try bytes(
+            ["log", "--reverse", "--no-merges", "--format=%H%x00%B%x00", "\(start)..\(end)"],
+            at: directory
+        )
+        let fields = output.split(separator: 0, omittingEmptySubsequences: false)
+        var commits: [Git.Commit] = []
+        var index = fields.startIndex
+        while index + 1 < fields.endIndex {
+            let hash = Swift.String(decoding: fields[index], as: UTF8.self)
+                .filter { !$0.isWhitespace }
+            guard let id = Git.Object.ID(rawValue: hash) else { throw .object(hash) }
+            let message = Swift.String(decoding: fields[index + 1], as: UTF8.self)
+            commits.append(Git.Commit(id: id, message: message))
+            index += 2
+        }
+        return commits
+    }
+
+    public func patch(of commit: Git.Object.ID, at directory: Path::Path) throws(Error) -> [UInt8] {
+        try bytes(
+            ["show", "--format=", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0", commit.description],
+            at: directory
+        )
+    }
+
+    // swift-linter:disable:next raw concept
+    // REASON: a path inside a repository at a commit, written with / on every platform; no file of this machine.
+    public func contents(of path: Swift.String, at commit: Git.Object.ID, in directory: Path::Path) throws(Error) -> [UInt8]? {
+        let result = try result(["show", "\(commit):\(path)"], at: directory)
+        guard result.termination == .exited(code: 0) else { return nil }
+        return result.stdout
+    }
+
+    public func parent(of commit: Git.Object.ID, at directory: Path::Path) throws(Error) -> Git.Object.ID? {
+        let result = try result(["rev-parse", "--verify", "--quiet", "\(commit)^"], at: directory)
+        guard result.termination == .exited(code: 0) else { return nil }
+        let value = Swift.String(decoding: result.stdout, as: UTF8.self).filter { !$0.isWhitespace }
+        guard let parent = Git.Object.ID(rawValue: value) else { throw .object(value) }
+        return parent
+    }
+}
+
+extension Git.Client {
     public func push(
         _ object: Git.Object.ID,
         to remote: Swift.String,
