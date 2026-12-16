@@ -490,3 +490,18 @@ extension Git.Client {
         _ = try bytes(["apply", "--index", patch.string], at: directory)
     }
 }
+
+extension Git.Client {
+    public func discard(at directory: Path::Path) throws(Error) {
+        _ = try bytes(["reset", "--quiet", "--hard"], at: directory)
+        _ = try bytes(["clean", "--quiet", "-d", "--force"], at: directory)
+    }
+}
+
+extension Git.Client {
+    // swift-linter:disable:next raw concept
+    // REASON: paths inside the repository as git takes them, relative to its top, written with / on every platform.
+    public func add(forcing paths: [Swift.String], at directory: Path::Path) throws(Error) {
+        _ = try bytes(["add", "--force", "--"] + paths, at: directory)
+    }
+}
