@@ -485,4 +485,8 @@ extension Git.Client {
     ) throws(Error) {
         _ = try bytes(["push", "--quiet", remote, "\(object):\(ref)"], at: directory)
     }
+
+    public func apply(_ patch: Path::Path, at directory: Path::Path) throws(Error) {
+        _ = try bytes(["apply", "--index", patch.string], at: directory)
+    }
 }
