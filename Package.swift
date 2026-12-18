@@ -12,12 +12,17 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Git", targets: ["Git"])
+        .library(name: "Git", targets: ["Git"]),
+        .library(name: "Git JSON", targets: ["Git JSON"]),
+    ],
+    traits: [
+        .trait(name: "JSON", description: "Git JSON, which codes Git's values as JSON and takes json")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main"),
     ],
     targets: [
         .target(
@@ -26,6 +31,21 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
+            ]
+        ),
+        .target(
+            name: "Git JSON",
+            dependencies: [
+                .target(name: "Git"),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
+            ]
+        ),
+        .testTarget(
+            name: "Git JSON Tests",
+            dependencies: [
+                .target(name: "Git"),
+                .target(name: "Git JSON"),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
             ]
         ),
         .testTarget(
