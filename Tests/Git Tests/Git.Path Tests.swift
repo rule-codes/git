@@ -20,27 +20,33 @@ extension `Git.Path Tests` {
         }
 
         @Test
-        func `components split at every slash`() throws {
-            #expect(try Git.Path("Sources/Git/Git.swift").components == ["Sources", "Git", "Git.swift"])
+        func `components split at every slash`() {
+            #expect(Git.Path("Sources/Git/Git.swift").components == ["Sources", "Git", "Git.swift"])
         }
 
         @Test
-        func `appending puts the other path below`() throws {
-            let path = try Git.Path("Sources").appending(try Git.Path("Git/Git.swift"))
+        func `appending puts the other path below`() {
+            let path = Git.Path("Sources").appending(Git.Path("Git/Git.swift"))
             #expect(path.rawValue == "Sources/Git/Git.swift")
         }
 
         @Test
-        func `within holds for the path itself and what lies below it`() throws {
-            let directory = try Git.Path("Sources/Git")
-            #expect(try Git.Path("Sources/Git").isWithin(directory))
-            #expect(try Git.Path("Sources/Git/Git.swift").isWithin(directory))
-            #expect(try !Git.Path("Sources/Gitx/Git.swift").isWithin(directory))
+        func `within holds for the path itself and what lies below it`() {
+            let directory = Git.Path("Sources/Git")
+            #expect(Git.Path("Sources/Git").isWithin(directory))
+            #expect(Git.Path("Sources/Git/Git.swift").isWithin(directory))
+            #expect(!Git.Path("Sources/Gitx/Git.swift").isWithin(directory))
         }
 
         @Test
-        func `paths order as their text`() throws {
-            #expect(try Git.Path("a/b") < Git.Path("b"))
+        func `a literal is a path`() {
+            let path: Git.Path = "canon/gitignore-\("package").txt"
+            #expect(path.rawValue == "canon/gitignore-package.txt")
+        }
+
+        @Test
+        func `paths order as their text`() {
+            #expect(Git.Path("a/b") < Git.Path("b"))
         }
     }
 }

@@ -53,3 +53,15 @@ extension Git.Path {
         self.rawValue = rawValue
     }
 }
+
+extension Git.Path: ExpressibleByStringLiteral {
+    public init(stringLiteral value: String) {
+        do throws(Error) {
+            try self.init(value)
+        } catch {
+            preconditionFailure("Invalid Git path literal: \(value) (\(error))")
+        }
+    }
+}
+
+extension Git.Path: ExpressibleByStringInterpolation {}
