@@ -57,11 +57,11 @@ extension Git.Ref.Name: CustomStringConvertible {
 }
 
 extension Git.Ref.Name {
-    public static func branch(_ branch: String) throws(Error) -> Self {
+    public static func branch(_ branch: Git.Branch) throws(Error) -> Self {
         try Self("refs/heads/\(branch)")
     }
 
-    public static func remote(_ remote: String, branch: String) throws(Error) -> Self {
+    public static func remote(_ remote: String, branch: Git.Branch) throws(Error) -> Self {
         try Self("refs/remotes/\(remote)/\(branch)")
     }
 }

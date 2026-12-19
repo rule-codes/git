@@ -22,8 +22,7 @@ extension `Git.Ref.Name Tests` {
 
         @Test(arguments: ["", "a..b", "a.lock", "a b"])
         func `an invalid branch is rejected`(_ value: String) {
-            #expect(throws: Git.Ref.Name.Error.self) { try Git.Ref.Name.branch(value) }
-            #expect(throws: Git.Ref.Name.Error.self) { try Git.Ref.Name.remote("origin", branch: value) }
+            #expect(throws: Git.Branch.Error.self) { try Git.Branch(value) }
         }
 
         @Test(arguments: [

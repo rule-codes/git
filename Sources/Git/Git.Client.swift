@@ -172,7 +172,7 @@ extension Git.Client {
 
     public func clone(
         _ remote: Swift.String,
-        branch: Swift.String? = nil,
+        branch: Git.Branch? = nil,
         depth: Cardinal? = nil,
         worktree: Worktree = .created,
         checkout: Checkout = .performed,
@@ -180,7 +180,7 @@ extension Git.Client {
     ) throws(Error) {
         var arguments = ["clone", "--origin", "origin", "--no-tags"]
         if let branch {
-            arguments += ["--single-branch", "--branch", branch]
+            arguments += ["--single-branch", "--branch", branch.description]
         }
         if let depth {
             arguments += ["--depth", "\(depth)"]
@@ -206,16 +206,16 @@ extension Git.Client {
         _ = try bytes(["branch", "--force", name, object.description], at: directory)
     }
 
-    public func `switch`(_ branch: Swift.String, at directory: Path::Path) throws(Error) {
-        _ = try bytes(["switch", branch], at: directory)
+    public func `switch`(_ branch: Git.Branch, at directory: Path::Path) throws(Error) {
+        _ = try bytes(["switch", branch.description], at: directory)
     }
 
     public func track(
-        _ branch: Swift.String,
+        _ branch: Git.Branch,
         upstream: Swift.String,
         at directory: Path::Path
     ) throws(Error) {
-        _ = try bytes(["branch", "--set-upstream-to=\(upstream)", branch], at: directory)
+        _ = try bytes(["branch", "--set-upstream-to=\(upstream)", branch.description], at: directory)
     }
 
     public func add(_ paths: [Swift.String], at directory: Path::Path) throws(Error) {
@@ -317,7 +317,7 @@ extension Git.Client {
     }
 
     public func upstream(
-        _ branch: Swift.String,
+        _ branch: Git.Branch,
         at directory: Path::Path
     ) throws(Error) -> Swift.String {
         try text(
@@ -466,9 +466,7 @@ extension Git.Client {
         )
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: a path inside a repository at a commit, written with / on every platform; no file of this machine.
-    public func contents(of path: Swift.String, at commit: Git.Object.ID, in directory: Path::Path) throws(Error) -> [UInt8]? {
+    public func contents(of path: Git.Path, at commit: Git.Object.ID, in directory: Path::Path) throws(Error) -> [UInt8]? {
         let result = try result(["show", "\(commit):\(path)"], at: directory)
         guard result.termination == .exited(code: 0) else { return nil }
         return result.stdout
@@ -506,9 +504,7 @@ extension Git.Client {
 }
 
 extension Git.Client {
-    // swift-linter:disable:next raw concept
-    // REASON: paths inside the repository as git takes them, relative to its top, written with / on every platform.
-    public func add(forcing paths: [Swift.String], at directory: Path::Path) throws(Error) {
-        _ = try bytes(["add", "--force", "--"] + paths, at: directory)
+    public func add(forcing paths: [Git.Path], at directory: Path::Path) throws(Error) {
+        _ = try bytes(["add", "--force", "--"] + paths.map(\.description), at: directory)
     }
 }
