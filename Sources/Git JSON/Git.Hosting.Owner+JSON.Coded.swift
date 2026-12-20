@@ -7,8 +7,7 @@
 
         @usableFromInline
         internal static func named(_ name: String) throws(JSON.Error) -> Git.Hosting.Owner {
-            guard !name.isEmpty else { throw .typeMismatch(expected: "owner name", got: "\"\"") }
-            return Git.Hosting.Owner(name: name)
+            Git.Hosting.Owner(name: name)
         }
 
         @usableFromInline

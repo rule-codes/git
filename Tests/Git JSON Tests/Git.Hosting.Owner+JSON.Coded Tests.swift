@@ -17,8 +17,14 @@
             }
 
             @Test
-            func `an empty name is refused`() {
-                #expect(throws: JSON.Error.self) { try Git.Hosting.Owner.deserialize(.string("")) }
+            func `every owner reads back, one without a name too`() throws {
+                let owner = Git.Hosting.Owner(name: "")
+                #expect(try Git.Hosting.Owner.deserialize(Git.Hosting.Owner.serialize(owner)) == owner)
+            }
+
+            @Test
+            func `a value that is no text is refused`() {
+                #expect(throws: JSON.Error.self) { try Git.Hosting.Owner.deserialize(.number(1)) }
             }
         }
     }
