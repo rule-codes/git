@@ -1,5 +1,6 @@
 import Path
 import Testing
+import Time
 
 @testable import Git
 
@@ -32,6 +33,7 @@ extension `Git.Client Tests` {
             #expect(commits.map(\.id) == [second, third])
             #expect(commits.map(\.message).first?.hasPrefix("second\n\nWith a body.") == true)
             #expect(commits.map(\.message).last?.hasPrefix("third") == true)
+            #expect(commits.map(\.author) == Array(repeating: Git.Commit.Author(name: "Workspace Tests", address: "workspace@swift.institute"), count: 2))
 
             let patch = Swift.String(decoding: try client.patch(of: third, at: root), as: UTF8.self)
             #expect(patch.contains("@@ -1 +0,0 @@\n-one\n"))
@@ -39,6 +41,39 @@ extension `Git.Client Tests` {
             #expect(try client.contents(of: "Missing.txt", at: second, in: root) == nil)
             #expect(try client.parent(of: third, at: root) == second)
             #expect(try client.parent(of: first, at: root) == nil)
+        }
+
+        @Test
+        func `the commits of one file come newest first with their author and time, across a rename`() throws {
+            let root = try Git.Fixture.makeRoot()
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: root, worktree: .created)
+            try client.configure("user.email", "author@example.com", at: root)
+            try client.configure("user.name", "An Author", at: root)
+
+            let draft = try Git.Fixture.path(root, "Draft.txt")
+            let other = try Git.Fixture.path(root, "Other.txt")
+            try Git.Fixture.write("first round\n", to: draft)
+            try client.add(at: root)
+            let first = try client.commit(message: "first round", at: root)
+            try Git.Fixture.write("unrelated\n", to: other)
+            try client.add(at: root)
+            _ = try client.commit(message: "another file", at: root)
+            try Git.Fixture.move(draft, to: try Git.Fixture.path(root, "Renamed.txt"))
+            try client.add(at: root)
+            let renamed = try client.commit(message: "rename", at: root)
+            try Git.Fixture.write("first round\nsecond round\n", to: try Git.Fixture.path(root, "Renamed.txt"))
+            try client.add(at: root)
+            let second = try client.commit(message: "second round", at: root)
+
+            let commits = try client.commits(of: "Renamed.txt", at: root)
+            try #require(commits.map(\.id) == [second, renamed, first])
+            #expect(commits.allSatisfy { $0.author == Git.Commit.Author(name: "An Author", address: "author@example.com") })
+            #expect(commits[0].time >= commits[2].time)
+            #expect(commits[0].time.seconds > 1_700_000_000)
+            #expect(try client.contents(of: "Draft.txt", at: first, in: root) == Array("first round\n".utf8))
         }
     }
 }

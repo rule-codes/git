@@ -1,6 +1,7 @@
 public import Cardinal
 public import Path
 internal import Process
+internal import Time
 
 extension Git {
 
@@ -441,20 +442,35 @@ extension Git.Client {
         through end: Git.Object.ID,
         at directory: Path::Path
     ) throws(Error) -> [Git.Commit] {
-        let output = try bytes(
-            ["log", "--reverse", "--no-merges", "--format=%H%x00%B%x00", "\(start)..\(end)"],
-            at: directory
-        )
+        try log(["--reverse", "--no-merges", "\(start)..\(end)"], at: directory)
+    }
+
+    public func commits(of file: Git.Path, at directory: Path::Path) throws(Error) -> [Git.Commit] {
+        try log(["--follow", "--", file.description], at: directory)
+    }
+
+    private func log(_ selection: [Swift.String], at directory: Path::Path) throws(Error) -> [Git.Commit] {
+        let output = try bytes(["log", "--format=%H%x00%an%x00%ae%x00%at%x00%B%x00"] + selection, at: directory)
         let fields = output.split(separator: 0, omittingEmptySubsequences: false)
         var commits: [Git.Commit] = []
         var index = fields.startIndex
-        while index + 1 < fields.endIndex {
-            let hash = Swift.String(decoding: fields[index], as: UTF8.self)
-                .filter { !$0.isWhitespace }
+        while index + 4 < fields.endIndex {
+            let hash = Swift.String(decoding: fields[index], as: UTF8.self).filter { !$0.isWhitespace }
             guard let id = Git.Object.ID(rawValue: hash) else { throw .object(hash) }
-            let message = Swift.String(decoding: fields[index + 1], as: UTF8.self)
-            commits.append(Git.Commit(id: id, message: message))
-            index += 2
+            let seconds = Swift.String(decoding: fields[index + 3], as: UTF8.self)
+            guard let time = Int64(seconds) else { throw .time(seconds) }
+            commits.append(
+                Git.Commit(
+                    id: id,
+                    message: Swift.String(decoding: fields[index + 4], as: UTF8.self),
+                    author: Git.Commit.Author(
+                        name: Swift.String(decoding: fields[index + 1], as: UTF8.self),
+                        address: Swift.String(decoding: fields[index + 2], as: UTF8.self)
+                    ),
+                    time: Time.Instant(secondsSinceUnixEpoch: time)
+                )
+            )
+            index += 5
         }
         return commits
     }

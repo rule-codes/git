@@ -56,6 +56,14 @@ extension Git.Fixture {
         }
     }
 
+    static func move(_ source: Path::Path, to destination: Path::Path) throws(Error) {
+        do {
+            try FileManager.default.moveItem(atPath: source.string, toPath: destination.string)
+        } catch {
+            throw Error(description: "\(error)")
+        }
+    }
+
     static func exists(_ path: Path::Path) -> Bool {
         FileManager.default.fileExists(atPath: path.string)
     }

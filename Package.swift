@@ -22,6 +22,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
     ],
     targets: [
@@ -31,6 +32,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .target(
@@ -55,6 +57,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],
