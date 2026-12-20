@@ -1,6 +1,15 @@
 # git
 
-Use this package when a Swift tool needs to drive the installed `git` on a local repository: clone, fetch, commit, check out, and read back state such as the current commit, ancestry, status and file list as typed values. Start from `Git.Client`. To parse Git's own output formats without running `git`, start from `Git.Status.parse(_:)` or `Git.Ref.Advertisement.parse(_:)`, and use `Git.Ref.Name` and `Git.Object.ID` to validate names and object IDs on their own. For the GitHub API, use github.
+Use this package when a Swift tool needs to drive the installed `git` on a local repository: clone, fetch, commit, check out, and read back state such as the current commit, ancestry, status and file list as typed values. Start from `Git.Client`. To parse Git's own output formats without running `git`, start from `Git.Status.parse(_:)` or `Git.Ref.Advertisement.parse(_:)`, and use `Git.Ref.Name` and `Git.Object.ID` to validate names and object IDs on their own. To list the repositories of an owner and their commits from any host of repositories, start from `Git.Hosting`. For the GitHub API, use github.
+
+## Interface
+
+`Git.Hosting` is an `@Interface` with two operations, and both fail with `Git.Hosting.Failure`:
+
+- `repositories(of owner: Git.Hosting.Owner) -> [Git.Repository]`: the repositories of an owner.
+- `commits(in repository: Git.Repository, since: Time.Instant?, limit: Cardinal) -> [Git.Commit]`: the commits of a repository, newest first, from a moment on and bounded.
+
+`Git.Hosting`, `Git.Repository`, `Git.Hosting.Owner`, `Git.Commit` and `Git.Object.ID` are in the product `Git Hosting`, which does not run git and takes neither process nor path, so a server can take them alone. `Git` re-exports `Git Hosting`. The product `Git Hosting Client`, behind the trait `Checkouts`, answers `Git.Hosting` over `Git.Client` for the checkouts in one folder.
 
 ## Laws
 
@@ -24,3 +33,6 @@ Use this package when a Swift tool needs to drive the installed `git` on a local
 - `Git.Ref.Name` follows the rules of `git check-ref-format` and also needs at least one slash, so a short name such as `main` is refused while `refs/heads/main` is accepted. Non-ASCII names are accepted.
 - The `description` of a `Git.Ref.Name` or a `Git.Object.ID` is its text as Git writes it, so either one can be interpolated into a Git argument.
 - A peeled tag line from a remote, whose name ends in `^{}`, parses as a record under the tag's name with `isPeeled` set; its object is what the annotated tag points to.
+- Every answer of `Git.Hosting` keeps these laws. `repositories(of:)` gives each repository of the owner once, each with that owner. `commits(in:since:limit:)` gives at most `limit` commits, newest first by `Git.Commit.time`, each at or after `since`, or the newest when `since` is none. An owner or a repository the host does not know fails with `unknown`; a host that cannot answer fails with `unavailable`.
+- `Git.Hosting.checkouts(client:)` reads the owner's name as the path of a folder. Its repositories are the folders in it that hold a `.git` entry, sorted by name; other entries are left out. A repository's commits are those of `git log` from its HEAD. A missing folder, or a repository name that is empty, `.`, `..` or holds a slash, is `unknown`.
+- `Git.Client.commits(since:limit:at:)` is `git log` with `--max-count` and `--since`: it selects by commit time, at or after `since`, newest commit first. `Git.Commit.time` is the author time, so `Git.Hosting.checkouts(client:)` keeps only the commits whose author time is at or after `since` and orders them by it.

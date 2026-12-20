@@ -13,10 +13,13 @@ let package = Package(
     ],
     products: [
         .library(name: "Git", targets: ["Git"]),
+        .library(name: "Git Hosting", targets: ["Git Hosting"]),
+        .library(name: "Git Hosting Client", targets: ["Git Hosting Client"]),
         .library(name: "Git JSON", targets: ["Git JSON"]),
     ],
     traits: [
-        .trait(name: "JSON", description: "Git JSON, which codes Git's values as JSON and takes json")
+        .trait(name: "JSON", description: "Git JSON, which codes Git's values as JSON and takes json"),
+        .trait(name: "Checkouts", description: "Git Hosting Client: the checkouts in one folder answer Git.Hosting, over Git.Client and file-system"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -24,15 +27,34 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
     ],
     targets: [
         .target(
+            name: "Git Hosting",
+            dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Interface", package: "interface"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
             name: "Git",
             dependencies: [
+                .target(name: "Git Hosting"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
+            name: "Git Hosting Client",
+            dependencies: [
+                .target(name: "Git"),
+                .product(name: "Path", package: "path", condition: .when(traits: ["Checkouts"])),
+                .product(name: "File System", package: "file-system", condition: .when(traits: ["Checkouts"])),
             ]
         ),
         .target(
@@ -48,6 +70,16 @@ let package = Package(
                 .target(name: "Git"),
                 .target(name: "Git JSON"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
+            ]
+        ),
+        .testTarget(
+            name: "Git Hosting Tests",
+            dependencies: [
+                .target(name: "Git"),
+                .target(name: "Git Hosting"),
+                .target(name: "Git Hosting Client"),
+                .product(name: "Path", package: "path"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(

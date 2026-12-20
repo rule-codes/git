@@ -1,7 +1,7 @@
 public import Cardinal
 public import Path
 internal import Process
-internal import Time
+public import Time
 
 extension Git {
 
@@ -443,6 +443,11 @@ extension Git.Client {
         at directory: Path::Path
     ) throws(Error) -> [Git.Commit] {
         try log(["--reverse", "--no-merges", "\(start)..\(end)"], at: directory)
+    }
+
+    public func commits(since: Time.Instant?, limit: Cardinal, at directory: Path::Path) throws(Error) -> [Git.Commit] {
+        let bound = ["--max-count=\(limit)"] + (since.map { ["--since=@\($0.seconds)"] } ?? [])
+        return try log(bound, at: directory)
     }
 
     public func commits(of file: Git.Path, at directory: Path::Path) throws(Error) -> [Git.Commit] {
