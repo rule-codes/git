@@ -1,5 +1,5 @@
 #if Checkouts
-    public import Git
+    public import Git_Hosting
 
     extension Git.Hosting {
         public static func checkouts(client: Git.Client = Git.Client()) -> Self {

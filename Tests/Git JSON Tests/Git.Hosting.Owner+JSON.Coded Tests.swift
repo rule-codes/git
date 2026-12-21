@@ -1,5 +1,5 @@
 #if JSON
-    import Git
+    import Git_Hosting
     import Git_JSON
     import JSON
     import Testing

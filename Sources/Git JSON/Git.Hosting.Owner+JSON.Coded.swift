@@ -1,6 +1,5 @@
 #if JSON
-    public import Coder
-    public import Git
+    public import Git_Hosting
     public import JSON
 
     extension Git.Hosting.Owner: JSON.Coded {

@@ -9,7 +9,7 @@ Use this package when a Swift tool needs to drive the installed `git` on a local
 - `repositories(of owner: Git.Hosting.Owner) -> [Git.Repository]`: the repositories of an owner.
 - `commits(in repository: Git.Repository, since: Time.Instant?, limit: Cardinal) -> [Git.Commit]`: the commits of a repository, newest first, from a moment on and bounded.
 
-`Git.Hosting`, `Git.Repository`, `Git.Hosting.Owner`, `Git.Commit` and `Git.Object.ID` are in the product `Git Hosting`, which does not run git and takes neither process nor path, so a server can take them alone. `Git` re-exports `Git Hosting`. The product `Git Hosting Client`, behind the trait `Checkouts`, answers `Git.Hosting` over `Git.Client` for the checkouts in one folder.
+`Git.Hosting`, `Git.Repository` and `Git.Hosting.Owner` are in the product `Git Hosting`. It re-exports `Git`, which holds `Git.Commit`, `Git.Object.ID` and `Git.Client`. The product `Git Hosting Client`, behind the trait `Checkouts`, answers `Git.Hosting` over `Git.Client` for the checkouts in one folder.
 
 ## Laws
 

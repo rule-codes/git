@@ -1,5 +1,5 @@
 #if Checkouts
-    internal import Git
+    internal import Git_Hosting
     internal import File_System
     internal import Path
 

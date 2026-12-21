@@ -1,6 +1,6 @@
 #if Checkouts
     import Foundation
-    import Git
+    import Git_Hosting
     import Git_Hosting_Client
     import Path
     import Testing

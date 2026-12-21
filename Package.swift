@@ -32,17 +32,8 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Git Hosting",
-            dependencies: [
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Interface", package: "interface"),
-                .product(name: "Time", package: "time"),
-            ]
-        ),
-        .target(
             name: "Git",
             dependencies: [
-                .target(name: "Git Hosting"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
@@ -50,9 +41,19 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Git Hosting",
+            dependencies: [
+                .target(name: "Git"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Interface", package: "interface"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
             name: "Git Hosting Client",
             dependencies: [
                 .target(name: "Git"),
+                .target(name: "Git Hosting"),
                 .product(name: "Path", package: "path", condition: .when(traits: ["Checkouts"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["Checkouts"])),
             ]
@@ -61,6 +62,7 @@ let package = Package(
             name: "Git JSON",
             dependencies: [
                 .target(name: "Git"),
+                .target(name: "Git Hosting"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
             ]
         ),
@@ -68,6 +70,7 @@ let package = Package(
             name: "Git JSON Tests",
             dependencies: [
                 .target(name: "Git"),
+                .target(name: "Git Hosting"),
                 .target(name: "Git JSON"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
             ]
