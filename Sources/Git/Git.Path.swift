@@ -4,13 +4,29 @@ extension Git {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {
-            guard !rawValue.isEmpty, !rawValue.utf8.contains(0) else {
-                throw .invalid(rawValue)
-            }
-            for component in rawValue.split(separator: "/", omittingEmptySubsequences: false) {
-                guard !component.isEmpty, component != ".", component != ".." else {
+            var length = 0
+            var dots = 0
+            for byte in rawValue.utf8 {
+                switch byte {
+                case 0:
                     throw .invalid(rawValue)
+
+                case 47:
+                    guard length > 0, length > 2 || dots < length else {
+                        throw .invalid(rawValue)
+                    }
+                    length = 0
+                    dots = 0
+
+                default:
+                    length += 1
+                    if byte == 46 {
+                        dots += 1
+                    }
                 }
+            }
+            guard length > 0, length > 2 || dots < length else {
+                throw .invalid(rawValue)
             }
             self.rawValue = rawValue
         }

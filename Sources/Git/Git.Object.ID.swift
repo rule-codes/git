@@ -4,7 +4,7 @@ extension Git.Object {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {
-            let bytes = Array(rawValue.utf8)
+            let bytes = rawValue.utf8
             guard
                 bytes.count == 40 || bytes.count == 64,
                 bytes.allSatisfy({

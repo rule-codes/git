@@ -4,12 +4,7 @@ extension Git {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {
-            do throws(Git.Ref.Name.Error) {
-                _ = try Git.Ref.Name("refs/heads/\(rawValue)")
-            } catch {
-                throw .invalid(rawValue)
-            }
-            guard !rawValue.hasPrefix("-") else {
+            guard rawValue.utf8.first != 45, Git.Ref.Name.components(in: rawValue.utf8) else {
                 throw .invalid(rawValue)
             }
             self.rawValue = rawValue

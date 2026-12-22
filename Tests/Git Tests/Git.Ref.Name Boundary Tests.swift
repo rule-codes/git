@@ -11,7 +11,7 @@ extension `Git.Ref.Name Boundary Tests` {
             "@", "", "/refs/heads/main", "refs/heads/main/", "refs/heads/main.",
             "refs/heads/a@{b", "refs/heads/a b", "refs/heads/a~b", "refs/heads/a^b", "refs/heads/a:b",
             "refs/heads/a?b", "refs/heads/a*b", "refs/heads/a[b", "refs/heads/a\u{7F}b", "refs/heads/a\u{1F}b",
-            "refs/heads/.hidden", "refs/heads/x.lock",
+            "refs/heads/.hidden", "refs/heads/x.lock", "refs/heads/x.lock/y", "refs/heads/..\u{301}",
         ])
         func `every check-ref-format rule rejects its case`(_ value: String) {
             #expect(throws: Git.Ref.Name.Error.self) { try Git.Ref.Name(value) }

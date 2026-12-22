@@ -118,13 +118,13 @@ extension Git.Client {
 
 extension Git.Client {
 
-    public static var installed: Swift.String {
+    public static let installed: Swift.String = {
         do throws(Process.Error) {
             return try Process.Spawn.Executable.resolve(executableName)
         } catch {
             return conventionalPath
         }
-    }
+    }()
 
     static let executableName = "git"
 
