@@ -1,6 +1,5 @@
-import Testing
-
 import Git
+import Testing
 
 @Suite
 struct `Git.Branch Tests` {
