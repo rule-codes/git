@@ -23,6 +23,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -35,6 +36,7 @@ let package = Package(
             name: "Git",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Environment", package: "environment"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Time", package: "time"),
@@ -90,6 +92,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Git"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Environment", package: "environment"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Time", package: "time"),

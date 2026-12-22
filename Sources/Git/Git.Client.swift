@@ -1,4 +1,5 @@
 public import Cardinal
+internal import Environment
 public import Path
 internal import Process
 public import Time
@@ -17,6 +18,7 @@ extension Git {
 extension Git.Client {
     private func execute(
         _ arguments: [Swift.String],
+        environment: [Swift.String: Swift.String]? = nil,
         at directory: Path::Path? = nil
     ) throws(Error) -> Process.Output {
         do throws(Process.Error) {
@@ -24,6 +26,7 @@ extension Git.Client {
                 .init(
                     executable: executable,
                     arguments: arguments,
+                    environment: environment,
                     stdout: .pipe,
                     stderr: .pipe,
                     directory: directory
@@ -32,6 +35,24 @@ extension Git.Client {
         } catch {
             throw .execution(executable: executable, reason: "\(error)")
         }
+    }
+
+    internal func bytes(
+        _ arguments: [Swift.String],
+        credential: Git.Credential,
+        at directory: Path::Path
+    ) throws(Error) -> [UInt8] {
+        let environment = credential.environment(over: Environment.Snapshot.current())
+        let output = try execute(Git.Credential.configuration + arguments, environment: environment.values, at: directory)
+        guard output.status == .exited(code: 0) else {
+            throw .command(
+                arguments: arguments,
+                termination: output.status,
+                stdout: credential.redacted(output.stdout ?? []),
+                stderr: credential.redacted(output.stderr ?? [])
+            )
+        }
+        return output.stdout ?? []
     }
 
     internal func bytes(
@@ -510,6 +531,16 @@ extension Git.Client {
         at directory: Path::Path
     ) throws(Error) {
         _ = try bytes(["push", "--quiet", remote, "\(object):\(ref)"], at: directory)
+    }
+
+    public func push(
+        _ object: Git.Object.ID,
+        to remote: Swift.String,
+        as ref: Git.Ref.Name,
+        credential: Git.Credential,
+        at directory: Path::Path
+    ) throws(Error) {
+        _ = try bytes(["push", "--quiet", remote, "\(object):\(ref)"], credential: credential, at: directory)
     }
 
     public func apply(_ patch: Path::Path, at directory: Path::Path) throws(Error) {
