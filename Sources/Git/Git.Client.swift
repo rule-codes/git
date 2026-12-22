@@ -432,6 +432,40 @@ extension Git.Client {
         }
     }
 
+    public func base(
+        of first: Git.Object.ID,
+        and second: Git.Object.ID,
+        at directory: Path::Path
+    ) throws(Error) -> Git.Object.ID? {
+        let arguments = ["merge-base", first.description, second.description]
+        let result = try result(arguments, at: directory)
+        switch result.termination {
+        case .exited(code: 0):
+            let value = Swift.String(decoding: result.stdout, as: UTF8.self).filter { !$0.isWhitespace }
+            guard let base = Git.Object.ID(rawValue: value) else { throw .object(value) }
+            return base
+
+        case .exited(code: 1):
+            return nil
+
+        default:
+            throw .command(
+                arguments: arguments,
+                termination: result.termination,
+                stdout: result.stdout,
+                stderr: result.stderr
+            )
+        }
+    }
+
+    public func changes(since commit: Git.Object.ID, at directory: Path::Path) throws(Error) -> [Swift.String] {
+        let output = try bytes(
+            ["diff", "--name-only", "-z", "--no-renames", "--no-relative", "--no-ext-diff", commit.description, "--"],
+            at: directory
+        )
+        return output.split(separator: 0).map { Swift.String(decoding: $0, as: UTF8.self) }
+    }
+
     public func status(at directory: Path::Path) throws(Error) -> [Git.Status.Entry] {
         let output = try bytes(
             ["status", "--porcelain=v1", "-z", "--untracked-files=normal"],
