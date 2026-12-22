@@ -1,5 +1,5 @@
 extension Git.Status {
-    @frozen public struct Entry: Sendable, Equatable {
+    @frozen public struct Entry: Equatable {
         public let index: Code
         public let tree: Code
         public let path: [UInt8]
@@ -13,3 +13,5 @@ extension Git.Status {
         }
     }
 }
+
+extension Git.Status.Entry: Swift.Hashable {}

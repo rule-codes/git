@@ -1,5 +1,5 @@
 extension Git.Merge {
-    @frozen public enum Mode: Sendable, Equatable {
+    @frozen public enum Mode: Equatable {
         case fast
         case any
     }

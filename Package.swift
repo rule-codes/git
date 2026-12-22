@@ -29,6 +29,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/source", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
     ],
     targets: [
@@ -83,7 +84,9 @@ let package = Package(
                 .target(name: "Git"),
                 .target(name: "Git Hosting"),
                 .target(name: "Git Hosting Client"),
+                .product(name: "Interface", package: "interface"),
                 .product(name: "Path", package: "path"),
+                .product(name: "Source", package: "source"),
                 .product(name: "Time", package: "time"),
             ]
         ),

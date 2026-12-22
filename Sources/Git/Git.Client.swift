@@ -6,7 +6,7 @@ public import Time
 
 extension Git {
 
-    @frozen public struct Client: Sendable {
+    @frozen public struct Client {
         public let executable: Swift.String
 
         public init(executable: Swift.String = Git.Client.installed) {
@@ -16,13 +16,13 @@ extension Git {
 }
 
 extension Git.Client {
-    private func execute(
+    internal func result(
         _ arguments: [Swift.String],
         environment: [Swift.String: Swift.String]? = nil,
         at directory: Path::Path? = nil
-    ) throws(Error) -> Process.Output {
+    ) throws(Error) -> (termination: Process.Status, stdout: [UInt8], stderr: [UInt8]) {
         do throws(Process.Error) {
-            return try Process.Spawn.run(
+            let output = try Process.Spawn.run(
                 .init(
                     executable: executable,
                     arguments: arguments,
@@ -32,6 +32,9 @@ extension Git.Client {
                     directory: directory
                 )
             )
+            let stdout: [UInt8] = if let bytes = output.stdout { bytes } else { [] }
+            let stderr: [UInt8] = if let bytes = output.stderr { bytes } else { [] }
+            return (termination: output.status, stdout: stdout, stderr: stderr)
         } catch {
             throw .execution(executable: executable, reason: "\(error)")
         }
@@ -43,44 +46,32 @@ extension Git.Client {
         at directory: Path::Path
     ) throws(Error) -> [UInt8] {
         let environment = credential.environment(over: Environment.Snapshot.current())
-        let output = try execute(Git.Credential.configuration + arguments, environment: environment.values, at: directory)
-        guard output.status == .exited(code: 0) else {
+        let output = try result(Git.Credential.configuration + arguments, environment: environment.values, at: directory)
+        guard output.termination == .exited(code: 0) else {
             throw .command(
                 arguments: arguments,
-                termination: output.status,
-                stdout: credential.redacted(output.stdout ?? []),
-                stderr: credential.redacted(output.stderr ?? [])
+                termination: output.termination,
+                stdout: credential.redacted(output.stdout),
+                stderr: credential.redacted(output.stderr)
             )
         }
-        return output.stdout ?? []
+        return output.stdout
     }
 
     internal func bytes(
         _ arguments: [Swift.String],
         at directory: Path::Path? = nil
     ) throws(Error) -> [UInt8] {
-        let output = try execute(arguments, at: directory)
-        guard output.status == .exited(code: 0) else {
+        let output = try result(arguments, at: directory)
+        guard output.termination == .exited(code: 0) else {
             throw .command(
                 arguments: arguments,
-                termination: output.status,
-                stdout: output.stdout ?? [],
-                stderr: output.stderr ?? []
+                termination: output.termination,
+                stdout: output.stdout,
+                stderr: output.stderr
             )
         }
-        return output.stdout ?? []
-    }
-
-    internal func result(
-        _ arguments: [Swift.String],
-        at directory: Path::Path? = nil
-    ) throws(Error) -> (termination: Process.Status, stdout: [UInt8], stderr: [UInt8]) {
-        let output = try execute(arguments, at: directory)
-        return (
-            termination: output.status,
-            stdout: output.stdout ?? [],
-            stderr: output.stderr ?? []
-        )
+        return output.stdout
     }
 
     internal func text(
@@ -230,14 +221,6 @@ extension Git.Client {
 
     public func `switch`(_ branch: Git.Branch, at directory: Path::Path) throws(Error) {
         _ = try bytes(["switch", branch.description], at: directory)
-    }
-
-    public func track(
-        _ branch: Git.Branch,
-        upstream: Swift.String,
-        at directory: Path::Path
-    ) throws(Error) {
-        _ = try bytes(["branch", "--set-upstream-to=\(upstream)", branch.description], at: directory)
     }
 
     public func add(_ paths: [Swift.String], at directory: Path::Path) throws(Error) {
@@ -594,3 +577,6 @@ extension Git.Client {
         _ = try bytes(["add", "--force", "--"] + paths.map(\.description), at: directory)
     }
 }
+
+extension Git.Client: Swift.Equatable {}
+extension Git.Client: Swift.Hashable {}

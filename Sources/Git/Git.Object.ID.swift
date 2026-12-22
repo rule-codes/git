@@ -1,6 +1,6 @@
 extension Git.Object {
 
-    @frozen public struct ID: Sendable, Equatable, Hashable, RawRepresentable {
+    @frozen public struct ID: Equatable, Hashable, RawRepresentable {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {

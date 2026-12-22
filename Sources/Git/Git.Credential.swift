@@ -44,7 +44,7 @@ extension Git.Credential {
         let secret = Array(password.utf8)
         guard !secret.isEmpty else { return bytes }
         var kept: [UInt8] = []
-        var rest = bytes[...]
+        var rest = bytes[0...]
         while let found = rest.firstRange(of: secret) {
             kept += rest[..<found.lowerBound]
             kept += Array("(hidden)".utf8)
@@ -53,3 +53,5 @@ extension Git.Credential {
         return kept + rest
     }
 }
+
+extension Git.Credential: Swift.Hashable {}

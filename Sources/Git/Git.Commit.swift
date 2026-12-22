@@ -1,7 +1,7 @@
 public import Time
 
 extension Git {
-    @frozen public struct Commit: Sendable, Equatable, Hashable {
+    @frozen public struct Commit: Equatable, Hashable {
         public let id: Git.Object.ID
         public let message: Swift.String
         public let author: Git.Commit.Author

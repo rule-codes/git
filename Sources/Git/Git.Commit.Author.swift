@@ -1,5 +1,5 @@
 extension Git.Commit {
-    @frozen public struct Author: Sendable, Equatable, Hashable {
+    @frozen public struct Author: Equatable, Hashable {
         public let name: Swift.String
         public let address: Swift.String
 

@@ -1,6 +1,6 @@
 extension Git.Ref {
 
-    @frozen public struct Advertisement: Sendable, Equatable {
+    @frozen public struct Advertisement: Equatable {
         public let object: Git.Object.ID
         public let name: Git.Ref.Name
 
@@ -47,3 +47,5 @@ extension Git.Ref.Advertisement {
         return records
     }
 }
+
+extension Git.Ref.Advertisement: Swift.Hashable {}

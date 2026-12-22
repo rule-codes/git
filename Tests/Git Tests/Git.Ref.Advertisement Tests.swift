@@ -46,5 +46,11 @@ extension `Git.Ref.Advertisement Tests` {
                 try Git.Ref.Advertisement.parse(Array("not-a-record\n".utf8))
             }
         }
+
+        @Test
+        func `a last record without a newline is read`() throws {
+            let records = try Git.Ref.Advertisement.parse(Array("0123456789012345678901234567890123456789\trefs/heads/main".utf8))
+            #expect(records.map(\.name.rawValue) == ["refs/heads/main"])
+        }
     }
 }

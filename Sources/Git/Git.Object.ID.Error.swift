@@ -1,5 +1,7 @@
 extension Git.Object.ID {
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
         case invalid(String)
     }
 }
+
+extension Git.Object.ID.Error: Swift.Hashable {}

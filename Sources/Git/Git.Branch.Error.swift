@@ -1,5 +1,7 @@
 extension Git.Branch {
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
         case invalid(String)
     }
 }
+
+extension Git.Branch.Error: Swift.Hashable {}

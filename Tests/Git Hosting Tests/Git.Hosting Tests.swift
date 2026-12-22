@@ -1,4 +1,6 @@
 import Git_Hosting
+import Interface
+import Source
 import Testing
 import Time
 
@@ -20,5 +22,15 @@ struct `Git.Hosting Tests` {
         await #expect(throws: Git.Hosting.Failure.unknown) {
             try await hosting.commits(in: repository, since: nil, limit: 4)
         }
+    }
+
+    @Test
+    func `an operation that is not implemented fails as unavailable`() {
+        let error = Interface.Unimplemented.Error(
+            interface: "Git.Hosting",
+            operation: "commits",
+            location: Source.Location(fileID: "Module/File.swift", filePath: "/Module/File.swift", line: 3, column: 1)
+        )
+        #expect(Git.Hosting.Failure.unimplemented(error) == .unavailable)
     }
 }

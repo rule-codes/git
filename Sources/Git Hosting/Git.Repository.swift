@@ -1,5 +1,5 @@
 extension Git {
-    @frozen public struct Repository: Sendable, Equatable, Hashable {
+    @frozen public struct Repository: Equatable, Hashable {
         public let owner: Git.Hosting.Owner
         public let name: Swift.String
 

@@ -1,7 +1,7 @@
 public import Interface
 
 extension Git.Hosting {
-    public enum Failure: Swift.String, Swift.Error, Swift.Hashable, Swift.Sendable {
+    public enum Failure: Swift.String, Swift.Error, Swift.Hashable {
         case unknown
         case unavailable
     }

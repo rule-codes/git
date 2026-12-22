@@ -1,7 +1,7 @@
 public import Process
 
 extension Git.Client {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
 
         case execution(executable: Swift.String, reason: Swift.String)
         case command(
@@ -19,3 +19,5 @@ extension Git.Client {
         case missing(Git.Ref.Name)
     }
 }
+
+extension Git.Client.Error: Swift.Hashable {}
