@@ -1,5 +1,6 @@
 public import Cardinal
 internal import Environment
+public import Git
 public import Path
 internal import Process
 public import Time

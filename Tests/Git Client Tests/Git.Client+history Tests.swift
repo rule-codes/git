@@ -1,8 +1,9 @@
+import Git
 import Path
 import Testing
 import Time
 
-@testable import Git
+@testable import Git_Client
 
 extension `Git.Client Tests` {
     @Suite

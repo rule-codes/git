@@ -1,3 +1,4 @@
+public import Git
 public import Process
 
 extension Git.Client {

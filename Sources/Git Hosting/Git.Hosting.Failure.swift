@@ -1,3 +1,4 @@
+public import Git
 public import Interface
 
 extension Git.Hosting {

@@ -1,9 +1,10 @@
 import Cardinal
+import Git
 import Path
 import Process
 import Testing
 
-@testable import Git
+@testable import Git_Client
 
 enum `Git.Client Tests` {}
 

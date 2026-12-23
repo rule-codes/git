@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Git", targets: ["Git"]),
+        .library(name: "Git Client", targets: ["Git Client"]),
         .library(name: "Git Hosting", targets: ["Git Hosting"]),
         .library(name: "Git Hosting Client", targets: ["Git Hosting Client"]),
         .library(name: "Git JSON", targets: ["Git JSON"]),
@@ -36,6 +37,13 @@ let package = Package(
         .target(
             name: "Git",
             dependencies: [
+                .product(name: "Time", package: "time")
+            ]
+        ),
+        .target(
+            name: "Git Client",
+            dependencies: [
+                .target(name: "Git"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Path", package: "path"),
@@ -56,6 +64,7 @@ let package = Package(
             name: "Git Hosting Client",
             dependencies: [
                 .target(name: "Git"),
+                .target(name: "Git Client"),
                 .target(name: "Git Hosting"),
                 .product(name: "Path", package: "path", condition: .when(traits: ["Checkouts"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["Checkouts"])),
@@ -83,6 +92,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Git"),
                 .target(name: "Git Hosting"),
+                .target(name: "Git Client"),
                 .target(name: "Git Hosting Client"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Path", package: "path"),
@@ -93,7 +103,14 @@ let package = Package(
         .testTarget(
             name: "Git Tests",
             dependencies: [
+                .target(name: "Git")
+            ]
+        ),
+        .testTarget(
+            name: "Git Client Tests",
+            dependencies: [
                 .target(name: "Git"),
+                .target(name: "Git Client"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Path", package: "path"),

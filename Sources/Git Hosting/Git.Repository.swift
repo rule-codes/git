@@ -1,3 +1,5 @@
+public import Git
+
 extension Git {
     @frozen public struct Repository: Equatable, Hashable {
         public let owner: Git.Hosting.Owner
