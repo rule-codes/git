@@ -45,6 +45,10 @@ struct `Git.Credential Tests` {
             let said = Swift.String(decoding: output.stdout ?? [], as: UTF8.self)
             #expect(said.contains("username=x-access-token\n"))
             #expect(said.contains("password=invented-password\n"))
+            let answer = try Git.Credential.Attributes(parsing: said)
+            #expect(answer[.host] == "example.invalid")
+            #expect(answer[.username] == "x-access-token")
+            #expect(answer[.password] == "invented-password")
         }
 
         @Test
