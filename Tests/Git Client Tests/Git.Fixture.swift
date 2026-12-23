@@ -1,7 +1,8 @@
 import Foundation
+import Git
 import Path
 
-@testable import Git
+@testable import Git_Client
 
 extension Git {
     enum Fixture {}

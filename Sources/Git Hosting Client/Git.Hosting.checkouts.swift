@@ -1,4 +1,6 @@
 #if Checkouts
+    public import Git
+    public import Git_Client
     public import Git_Hosting
 
     extension Git.Hosting {

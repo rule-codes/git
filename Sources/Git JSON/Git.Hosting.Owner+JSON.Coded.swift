@@ -1,4 +1,5 @@
 #if JSON
+    public import Git
     public import Git_Hosting
     public import JSON
 

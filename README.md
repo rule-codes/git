@@ -10,6 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/git", branch: "main")`
 - `.product(name: "Git", package: "git")`
+- `.product(name: "Git Client", package: "git")`
 - `.product(name: "Git Hosting", package: "git")`
 - `.product(name: "Git Hosting Client", package: "git")`
 - `.product(name: "Git JSON", package: "git")`
@@ -17,6 +18,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ## Products
 
 - `Git` (library)
+- `Git Client` (library)
 - `Git Hosting` (library)
 - `Git Hosting Client` (library)
 - `Git JSON` (library)
@@ -38,14 +40,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### Git
 
+- `Git` (enum)
 - `Git.Branch` (struct)
 - `Git.Branch.Error` (enum)
-- `Git.Client` (struct)
-- `Git.Client.Checkout` (enum)
-- `Git.Client.Error` (enum)
-- `Git.Client.Worktree` (enum)
+- `Git.Commit` (struct)
+- `Git.Commit.Author` (struct)
+- `Git.Credential` (struct)
+- `Git.Credential.Attribute` (struct)
+- `Git.Credential.Attribute.Key` (struct)
+- `Git.Credential.Attributes` (struct)
+- `Git.Credential.Attributes.Error` (enum)
+- `Git.Credential.Operation` (enum)
 - `Git.Merge` (enum)
 - `Git.Merge.Mode` (enum)
+- `Git.Object` (enum)
+- `Git.Object.ID` (struct)
+- `Git.Object.ID.Error` (enum)
 - `Git.Path` (struct)
 - `Git.Path.Error` (enum)
 - `Git.Ref` (enum)
@@ -58,18 +68,19 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Git.Status.Entry` (struct)
 - `Git.Status.Error` (enum)
 
+### Git_Client
+
+- `Git.Client` (struct)
+- `Git.Client.Checkout` (enum)
+- `Git.Client.Error` (enum)
+- `Git.Client.Worktree` (enum)
+
 ### Git_Hosting
 
-- `Git` (enum)
-- `Git.Commit` (struct)
-- `Git.Commit.Author` (struct)
 - `Git.Hosting` (struct)
 - `Git.Hosting.Failure` (enum)
 - `Git.Hosting.Interface` (protocol)
 - `Git.Hosting.Owner` (struct)
-- `Git.Object` (enum)
-- `Git.Object.ID` (struct)
-- `Git.Object.ID.Error` (enum)
 - `Git.Repository` (struct)
 
 ## Operations

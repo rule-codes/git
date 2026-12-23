@@ -1,4 +1,5 @@
 public import Cardinal
+public import Git
 public import Interface
 public import Time
 
