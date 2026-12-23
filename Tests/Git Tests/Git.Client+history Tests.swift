@@ -44,6 +44,31 @@ extension `Git.Client Tests` {
         }
 
         @Test
+        func `the parents of each commit come with it, both of a merge and none of the first`() throws {
+            let root = try Git.Fixture.makeRoot()
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: root, worktree: .created)
+            try client.configure("user.email", "workspace@swift.institute", at: root)
+            try client.configure("user.name", "Workspace Tests", at: root)
+            func commit(_ name: Swift.String) throws -> Git.Object.ID {
+                try Git.Fixture.write("\(name)\n", to: try Git.Fixture.path(root, "\(name).txt"))
+                try client.add(at: root)
+                return try client.commit(message: name, at: root)
+            }
+            let first = try commit("first")
+            let side = try commit("side")
+            try client.checkout(detached: first, at: root)
+            let main = try commit("main")
+            try client.merge(side.description, mode: .any, at: root)
+            let merge = try client.head(at: root)
+
+            #expect(try client.parents(limit: 10, at: root) == [merge: [main, side], side: [first], main: [first], first: []])
+            #expect(try client.parents(limit: 1, at: root) == [merge: [main, side]])
+        }
+
+        @Test
         func `the commits of one file come newest first with their author and time, across a rename`() throws {
             let root = try Git.Fixture.makeRoot()
             defer { Git.Fixture.remove(root) }

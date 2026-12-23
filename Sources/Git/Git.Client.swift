@@ -488,6 +488,20 @@ extension Git.Client {
         return try log(bound, at: directory)
     }
 
+    public func parents(limit: Cardinal, at directory: Path::Path) throws(Error) -> [Git.Object.ID: [Git.Object.ID]] {
+        let output = try text(["log", "--format=%H %P", "--max-count=\(limit)"], at: directory)
+        var parents: [Git.Object.ID: [Git.Object.ID]] = [:]
+        for line in output.split(whereSeparator: \.isNewline) {
+            var ids: [Git.Object.ID] = []
+            for word in line.split(separator: " ") {
+                guard let id = Git.Object.ID(rawValue: Swift.String(word)) else { throw .object(Swift.String(word)) }
+                ids.append(id)
+            }
+            if let commit = ids.first { parents[commit] = Swift.Array(ids.dropFirst()) }
+        }
+        return parents
+    }
+
     public func commits(of file: Git.Path, at directory: Path::Path) throws(Error) -> [Git.Commit] {
         try log(["--follow", "--", file.description], at: directory)
     }
