@@ -27,7 +27,7 @@ extension Git.Credential {
         var rest = bytes[0...]
         while let found = rest.firstRange(of: secret) {
             kept += rest[..<found.lowerBound]
-            kept += Array("(hidden)".utf8)
+            kept += "(hidden)".utf8
             rest = rest[found.upperBound...]
         }
         return kept + rest
