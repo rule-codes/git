@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(name: "Git", targets: ["Git"]),
         .library(name: "Git Client", targets: ["Git Client"]),
+        .library(name: "Git Command", targets: ["Git Command"]),
         .library(name: "Git Hosting", targets: ["Git Hosting"]),
         .library(name: "Git Hosting Client", targets: ["Git Hosting Client"]),
         .library(name: "Git JSON", targets: ["Git JSON"]),
@@ -52,6 +53,13 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Git Command",
+            dependencies: [
+                .target(name: "Git"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .target(
             name: "Git Hosting",
             dependencies: [
                 .target(name: "Git"),
@@ -85,6 +93,14 @@ let package = Package(
                 .target(name: "Git Hosting"),
                 .target(name: "Git JSON"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
+            ]
+        ),
+        .testTarget(
+            name: "Git Command Tests",
+            dependencies: [
+                .target(name: "Git"),
+                .target(name: "Git Command"),
+                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(

@@ -11,6 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/git", branch: "main")`
 - `.product(name: "Git", package: "git")`
 - `.product(name: "Git Client", package: "git")`
+- `.product(name: "Git Command", package: "git")`
 - `.product(name: "Git Hosting", package: "git")`
 - `.product(name: "Git Hosting Client", package: "git")`
 - `.product(name: "Git JSON", package: "git")`
@@ -19,6 +20,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Git` (library)
 - `Git Client` (library)
+- `Git Command` (library)
 - `Git Hosting` (library)
 - `Git Hosting Client` (library)
 - `Git JSON` (library)
@@ -74,6 +76,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Git.Client.Checkout` (enum)
 - `Git.Client.Error` (enum)
 - `Git.Client.Worktree` (enum)
+
+### Git_Command
+
+- `Git.Command` (struct)
+- `Git.Command.Effect` (enum)
+- `Git.Command.Source` (enum)
+- `Git.Pathspec` (struct)
+- `Git.Revision` (struct)
 
 ### Git_Hosting
 
