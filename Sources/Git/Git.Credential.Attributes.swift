@@ -11,8 +11,11 @@ extension Git.Credential {
 extension Git.Credential.Attributes {
     public init(parsing text: Swift.String) throws(Error) {
         var all: [Git.Credential.Attribute] = []
-        for line in text.utf8.split(separator: 10, omittingEmptySubsequences: false) {
+        var rest = text.utf8[...]
+        while !rest.isEmpty {
+            let line = rest.prefix { $0 != 10 }
             if line.isEmpty { break }
+            rest = rest[line.endIndex...].dropFirst()
             guard let equals = line.firstIndex(of: 61) else { throw .line }
             let key = try Git.Credential.Attribute.Key(Swift.String(Substring(line[..<equals])))
             let value = Swift.String(Substring(line[line.index(after: equals)...]))

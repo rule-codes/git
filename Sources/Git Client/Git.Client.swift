@@ -138,12 +138,8 @@ extension Git.Client {
 
 extension Git.Client {
     public func initialize(at directory: Path::Path, worktree: Worktree) throws(Error) {
-        var arguments = ["init"]
-        if worktree == .omitted {
-            arguments.append("--bare")
-        }
-        arguments.append(directory.string)
-        _ = try bytes(arguments)
+        let path = directory.string
+        _ = try bytes(worktree == .omitted ? ["init", "--bare", path] : ["init", path])
     }
 
     public func fetch(
@@ -176,12 +172,7 @@ extension Git.Client {
         mode: Git.Merge.Mode,
         at directory: Path::Path
     ) throws(Error) {
-        var arguments = ["merge"]
-        if mode == .fast {
-            arguments.append("--ff-only")
-        }
-        arguments.append(reference)
-        _ = try bytes(arguments, at: directory)
+        _ = try bytes(mode == .fast ? ["merge", "--ff-only", reference] : ["merge", reference], at: directory)
     }
 
     public func clone(
@@ -589,7 +580,15 @@ extension Git.Client {
 
 extension Git.Client {
     public func add(forcing paths: [Git.Path], at directory: Path::Path) throws(Error) {
-        _ = try bytes(["add", "--force", "--"] + paths.map(\.description), at: directory)
+        var arguments: [Swift.String] = []
+        arguments.reserveCapacity(paths.count + 3)
+        arguments.append("add")
+        arguments.append("--force")
+        arguments.append("--")
+        for path in paths {
+            arguments.append(path.description)
+        }
+        _ = try bytes(arguments, at: directory)
     }
 }
 
