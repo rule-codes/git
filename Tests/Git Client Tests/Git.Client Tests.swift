@@ -290,6 +290,69 @@ extension `Git.Client Tests` {
             #expect(try client.count(of: "HEAD", at: target) == 1)
             #expect(try Git.Fixture.read(try Git.Fixture.path(target, "Fixture.txt")) == "second\n")
         }
+
+        @Test
+        func `git ignores a path its rules name and admits another`() throws {
+            let root = try Git.Fixture.makeRoot()
+
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: root, worktree: .created)
+            try Git.Fixture.write("*.log\n", to: try Git.Fixture.path(root, ".gitignore"))
+
+            #expect(try client.ignored(try Path::Path(validating: "run.log"), at: root, timeout: .seconds(30)))
+            #expect(try !client.ignored(try Git.Fixture.path(root, "run.txt"), at: root, timeout: .seconds(30)))
+        }
+
+        @Test
+        func `asking outside a repository whether git ignores a path throws`() throws {
+            let root = try Git.Fixture.makeRoot()
+
+            defer { Git.Fixture.remove(root) }
+
+            #expect(throws: Git.Client.Error.self) {
+                try Git.Client().ignored(try Path::Path(validating: "run.log"), at: root, timeout: .seconds(30))
+            }
+        }
+
+        @Test
+        func `asking a git that cannot be started throws execution`() throws {
+            let root = try Git.Fixture.makeRoot()
+
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client(executable: try Git.Fixture.path(root, "absent").string)
+            let error = #expect(throws: Git.Client.Error.self) {
+                try client.ignored(try Path::Path(validating: "run.log"), at: root, timeout: .seconds(30))
+            }
+            guard case .execution = error else {
+                Issue.record("expected an execution failure, got \(Swift.String(describing: error))")
+                return
+            }
+        }
+
+        #if !os(Windows)
+            @Test
+            func `a git that does not answer within the timeout is ended`() throws {
+                let root = try Git.Fixture.makeRoot()
+
+                defer { Git.Fixture.remove(root) }
+
+                let script = try Git.Fixture.path(root, "git")
+                try Git.Fixture.write("#!/bin/sh\nexec sleep 600\n", to: script)
+                try Git.Fixture.executable(script)
+
+                let client = Git.Client(executable: script.string)
+                let error = #expect(throws: Git.Client.Error.self) {
+                    try client.ignored(try Path::Path(validating: "run.log"), at: root, timeout: .milliseconds(200))
+                }
+                guard case .execution = error else {
+                    Issue.record("expected an execution failure, got \(Swift.String(describing: error))")
+                    return
+                }
+            }
+        #endif
     }
 }
 

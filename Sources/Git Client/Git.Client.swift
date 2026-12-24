@@ -20,25 +20,32 @@ extension Git.Client {
     internal func result(
         _ arguments: [Swift.String],
         environment: [Swift.String: Swift.String]? = nil,
-        at directory: Path::Path? = nil
+        at directory: Path::Path? = nil,
+        timeout: Swift.Duration? = nil
     ) throws(Error) -> (termination: Process.Status, stdout: [UInt8], stderr: [UInt8]) {
+        let output: Process.Output
         do throws(Process.Error) {
-            let output = try Process.Spawn.run(
+            output = try Process.Spawn.run(
                 .init(
                     executable: executable,
                     arguments: arguments,
                     environment: environment,
                     stdout: .pipe,
                     stderr: .pipe,
-                    directory: directory
+                    directory: directory,
+                    timeout: timeout,
+                    grace: .zero
                 )
             )
-            let stdout: [UInt8] = if let bytes = output.stdout { bytes } else { [] }
-            let stderr: [UInt8] = if let bytes = output.stderr { bytes } else { [] }
-            return (termination: output.status, stdout: stdout, stderr: stderr)
         } catch {
             throw .execution(executable: executable, reason: "\(error)")
         }
+        if output.expired, let timeout {
+            throw .execution(executable: executable, reason: "did not end within \(timeout)")
+        }
+        let stdout: [UInt8] = if let bytes = output.stdout { bytes } else { [] }
+        let stderr: [UInt8] = if let bytes = output.stderr { bytes } else { [] }
+        return (termination: output.status, stdout: stdout, stderr: stderr)
     }
 
     internal func bytes(
@@ -594,3 +601,29 @@ extension Git.Client {
 
 extension Git.Client: Swift.Equatable {}
 extension Git.Client: Swift.Hashable {}
+
+extension Git.Client {
+    public func ignored(
+        _ path: Path::Path,
+        at directory: Path::Path,
+        timeout: Swift.Duration
+    ) throws(Error) -> Swift.Bool {
+        let arguments = ["check-ignore", "-q", "--", path.string]
+        let result = try result(arguments, at: directory, timeout: timeout)
+        switch result.termination {
+        case .exited(code: 0):
+            return true
+
+        case .exited(code: 1):
+            return false
+
+        default:
+            throw .command(
+                arguments: arguments,
+                termination: result.termination,
+                stdout: result.stdout,
+                stderr: result.stderr
+            )
+        }
+    }
+}

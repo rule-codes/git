@@ -48,6 +48,14 @@ extension Git.Fixture {
         }
     }
 
+    static func executable(_ path: Path::Path) throws(Error) {
+        do {
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path.string)
+        } catch {
+            throw Error(description: "\(error)")
+        }
+    }
+
     static func read(_ path: Path::Path) throws(Error) -> Swift.String {
         do {
             return try Swift.String(contentsOfFile: path.string, encoding: .utf8)
