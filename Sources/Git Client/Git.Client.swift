@@ -239,10 +239,8 @@ extension Git.Client {
         return output.split(separator: 0).map { Swift.String(decoding: $0, as: UTF8.self) }
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: git takes a local path or the scp-like `host:path` as a remote's url; looked at RFC_3986.URI, which refuses both.
-    public func remote(_ name: Swift.String, url: Swift.String, at directory: Path::Path) throws(Error) {
-        _ = try bytes(["remote", "add", name, url], at: directory)
+    public func remote(_ name: Swift.String, url: Git.Remote.Location, at directory: Path::Path) throws(Error) {
+        _ = try bytes(["remote", "add", name, url.description], at: directory)
     }
 
     public func commit(
