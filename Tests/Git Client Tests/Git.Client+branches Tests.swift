@@ -69,6 +69,29 @@ extension `Git.Client Tests` {
         }
 
         @Test
+        func `a branch merged as ours is in the history and changes no file`() throws {
+            let root = try Git.Fixture.makeRoot()
+            defer { Git.Fixture.remove(root) }
+            let client = Git.Client()
+            let source = try Self.repository(root, client: client)
+            try client.branch("topic", at: try client.head(at: source), in: source)
+
+            try Git.Fixture.write("main\n", to: try Git.Fixture.path(source, "Main.txt"))
+            try client.add(at: source)
+            let main = try client.commit(message: "on main", at: source)
+            try client.switch("topic", at: source)
+            try Git.Fixture.write("topic\n", to: try Git.Fixture.path(source, "Topic.txt"))
+            try client.add(at: source)
+            let topic = try client.commit(message: "on topic", at: source)
+            try client.switch("main", at: source)
+
+            try client.merge("topic", mode: .ours, at: source)
+            let merged = try client.head(at: source)
+            #expect(try client.ancestor(topic, of: merged, at: source))
+            #expect(try client.tree(of: merged, at: source) == (try client.tree(of: main, at: source)))
+        }
+
+        @Test
         func `the paths are the tracked and the unignored ones, and forcing stages an ignored one`() throws {
             let root = try Git.Fixture.makeRoot()
             defer { Git.Fixture.remove(root) }

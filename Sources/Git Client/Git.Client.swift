@@ -179,7 +179,13 @@ extension Git.Client {
         mode: Git.Merge.Mode,
         at directory: Path::Path
     ) throws(Error) {
-        _ = try bytes(mode == .fast ? ["merge", "--ff-only", reference] : ["merge", reference], at: directory)
+        let options: [Swift.String] =
+            switch mode {
+            case .fast: ["--ff-only"]
+            case .any: []
+            case .ours: ["--strategy=ours", "--no-edit"]
+            }
+        _ = try bytes(["merge"] + options + [reference], at: directory)
     }
 
     public func clone(
