@@ -10,7 +10,7 @@ extension Git.Command {
         internal private(set) var separator: Int?
 
         internal init(_ words: [String], valued: Set<String> = []) {
-            var rest = words[...]
+            var rest = ArraySlice(words)
             while let word = rest.popFirst() {
                 if separator != nil {
                     operands.append(word)

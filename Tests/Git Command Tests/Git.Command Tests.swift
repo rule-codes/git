@@ -168,4 +168,30 @@ struct `Git.Command Tests` {
                 == [.shows(`Git.Command Tests`.pins, at: nil)]
         )
     }
+
+    @Test(arguments: [
+        ["git", "restore", "--source", "HEAD~3", "Package.resolved"],
+        ["git", "restore", "-sHEAD~3", "Package.resolved"],
+    ])
+    func `an option takes its value from the next word or its own`(_ words: [String]) {
+        #expect(
+            `Git.Command Tests`.effects(words)
+                == [.restores([`Git.Command Tests`.pins], from: .revision(Git.Revision("HEAD~3")))]
+        )
+    }
+
+    @Test
+    func `am reads the patch from input when it is given as a dash`() {
+        #expect(
+            `Git.Command Tests`.effects(["git", "am", "-"], input: `Git.Command Tests`.patch)
+                == [.writes(Git.Pathspec("Sources/Shop SQL/Order.swift")), .removes(Git.Pathspec("Old.swift"))]
+        )
+        #expect(`Git.Command Tests`.effects(["git", "am", "x.patch"], input: `Git.Command Tests`.patch) == [.patch])
+    }
+
+    @Test
+    func `apply strips as many folders as it is told`() {
+        let text = "--- /dev/null\n+++ b/New.swift\n"
+        #expect(`Git.Command Tests`.effects(["git", "apply", "-p0"], input: text) == [.writes(Git.Pathspec("b/New.swift"))])
+    }
 }

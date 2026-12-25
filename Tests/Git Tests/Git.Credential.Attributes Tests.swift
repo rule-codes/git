@@ -81,4 +81,10 @@ struct `Git.Credential.Attributes Tests` {
     func `the operations have git's names`() {
         #expect(Git.Credential.Operation.allCases.map(\.rawValue) == ["get", "store", "erase"])
     }
+
+    @Test
+    func `a raw value makes a key only where it would be read back`() {
+        #expect(Key(rawValue: "wwwauth[]")?.rawValue == "wwwauth[]")
+        #expect(Key(rawValue: "a=b") == nil)
+    }
 }

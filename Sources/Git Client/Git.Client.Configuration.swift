@@ -13,7 +13,7 @@ extension Git.Client {
 
 extension Git.Client.Configuration {
     internal init(_ text: Swift.String) {
-        self.bytes = Swift.Array(text.utf8)[...]
+        self.bytes = Swift.ArraySlice(text.utf8)
     }
 
     fileprivate mutating func origin() -> Swift.String? {

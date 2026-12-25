@@ -11,7 +11,7 @@ extension Git.Credential {
 extension Git.Credential.Attributes {
     public init(parsing text: Swift.String) throws(Error) {
         var all: [Git.Credential.Attribute] = []
-        var rest = text.utf8[...]
+        var rest = Substring(text).utf8
         while !rest.isEmpty {
             let line = rest.prefix { $0 != 10 }
             if line.isEmpty { break }

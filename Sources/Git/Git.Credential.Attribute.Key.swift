@@ -1,5 +1,5 @@
 extension Git.Credential.Attribute {
-    @frozen public struct Key: Sendable, Equatable, RawRepresentable {
+    @frozen public struct Key: Equatable, RawRepresentable {
         public let rawValue: Swift.String
 
         private init(unchecked rawValue: Swift.String) {

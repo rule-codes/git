@@ -139,7 +139,7 @@ extension Git.Command {
     }
 
     private static func stashed(_ words: [String]) -> [Effect] {
-        var rest = words[...]
+        var rest = ArraySlice(words)
         var verb = "push"
         if let first = rest.first, !first.hasPrefix("-") {
             verb = first
@@ -183,7 +183,7 @@ extension Git.Command {
     }
 
     private static func name(of path: String) -> Substring? {
-        var rest = path[...]
+        var rest = Substring(path)
         while rest.last == "/" {
             rest.removeLast()
         }

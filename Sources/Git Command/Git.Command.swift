@@ -47,3 +47,5 @@ extension Git.Command {
         )
     }
 }
+
+extension Git.Command: Swift.Hashable {}
