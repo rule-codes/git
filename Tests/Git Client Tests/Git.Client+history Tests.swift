@@ -45,6 +45,26 @@ extension `Git.Client Tests` {
         }
 
         @Test
+        func `the files of a commit come in one answer, without those it lacks`() throws {
+            let root = try Git.Fixture.makeRoot()
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: root, worktree: .created)
+            try client.configure("user.email", "workspace@swift.institute", at: root)
+            try client.configure("user.name", "Workspace Tests", at: root)
+            let texts: [Git.Path: Swift.String] = ["One file.txt": "one\n", "Empty.txt": "", "Zero.txt": "a\u{0}b missing"]
+            for (path, text) in texts { try Git.Fixture.write(text, to: try Git.Fixture.path(root, "\(path)")) }
+            try client.add(at: root)
+            let commit = try client.commit(message: "files", at: root)
+            try Git.Fixture.write("later\n", to: try Git.Fixture.path(root, "One file.txt"))
+
+            let paths: [Git.Path] = ["Zero.txt", "Missing.txt", "Empty.txt", "One file.txt"]
+            #expect(try client.contents(of: paths, at: commit, in: root) == texts.mapValues { Array($0.utf8) })
+            #expect(try client.contents(of: [Git.Path](), at: commit, in: root).isEmpty)
+        }
+
+        @Test
         func `the parents of each commit come with it, both of a merge and none of the first`() throws {
             let root = try Git.Fixture.makeRoot()
             defer { Git.Fixture.remove(root) }

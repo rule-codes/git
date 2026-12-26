@@ -21,6 +21,7 @@ extension Git.Client {
         _ arguments: [Swift.String],
         environment: [Swift.String: Swift.String]? = nil,
         at directory: Path::Path? = nil,
+        input: [UInt8]? = nil,
         timeout: Swift.Duration? = nil
     ) throws(Error) -> (termination: Process.Status, stdout: [UInt8], stderr: [UInt8]) {
         let output: Process.Output
@@ -30,6 +31,7 @@ extension Git.Client {
                     executable: executable,
                     arguments: arguments,
                     environment: environment,
+                    stdin: input.map { .bytes($0) } ?? .inherit,
                     stdout: .pipe,
                     stderr: .pipe,
                     directory: directory,
@@ -546,6 +548,44 @@ extension Git.Client {
         let result = try result(["show", "\(commit):\(path)"], at: directory)
         guard result.termination == .exited(code: 0) else { return nil }
         return result.stdout
+    }
+
+    public func contents(
+        of paths: [Git.Path],
+        at commit: Git.Object.ID,
+        in directory: Path::Path
+    ) throws(Error) -> [Git.Path: [UInt8]] {
+        guard !paths.isEmpty else { return [:] }
+        let arguments = ["cat-file", "--batch=%(objecttype) %(objectsize)", "-Z"]
+        let output = try result(
+            arguments,
+            at: directory,
+            input: paths.flatMap { Array("\(commit):\($0)".utf8) + [0] }
+        )
+        guard output.termination == .exited(code: 0) else {
+            throw .command(
+                arguments: arguments,
+                termination: output.termination,
+                stdout: output.stdout,
+                stderr: output.stderr
+            )
+        }
+        var contents: [Git.Path: [UInt8]] = [:]
+        contents.reserveCapacity(paths.count)
+        var rest = output.stdout[...]
+        for path in paths {
+            guard let end = rest.firstIndex(of: 0) else { throw .paths("no answer for \(path)") }
+            let answer = Swift.String(decoding: rest[..<end], as: UTF8.self)
+            rest = rest[rest.index(after: end)...]
+            if answer.hasSuffix(" missing") { continue }
+            let words = answer.split(separator: " ")
+            guard words.count == 2, let size = words.last.flatMap({ Swift.Int($0) }), size < rest.count else {
+                throw .paths("unreadable answer for \(path): \(answer)")
+            }
+            if words.first == "blob" { contents[path] = Array(rest.prefix(size)) }
+            rest = rest.dropFirst(size).dropFirst()
+        }
+        return contents
     }
 
     public func parent(of commit: Git.Object.ID, at directory: Path::Path) throws(Error) -> Git.Object.ID? {
