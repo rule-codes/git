@@ -5,6 +5,7 @@ import Testing
     @Test(arguments: ["https://example.com/owner/name", "git@example.com:owner/name.git", "../name", "/srv/git/name"])
     func `what git takes as a remote is kept as written`(_ text: String) throws {
         #expect(try Git.Remote.Location(text).rawValue == text)
+        #expect(Git.Remote.Location(rawValue: text)?.rawValue == text)
     }
 
     @Test(arguments: ["", "-oProxyCommand=true", "--upload-pack=x", "a\u{0}b"])

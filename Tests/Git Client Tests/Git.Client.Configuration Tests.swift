@@ -8,7 +8,7 @@ struct `Git.Client.Configuration Tests` {
     @Test(arguments: [
         (#"a\tb"#, "a\tb"), (#"a\nb"#, "a\nb"), (#"a\bb"#, "a\u{8}b"), (#"a\"b"#, "a\"b"), (#"a\\b"#, #"a\b"#),
         ("a\\\nb", "ab"), ("a\\\r\nb", "ab"), (#"a\"#, "a"),
-        ("a  b\t ", "a  b"), ("a # b", "a"), ("a;b", "a"), (#"" a #;" b"#, " a #; b"),
+        ("a  b\t ", "a  b"), ("a b c", "a b c"), ("a # b", "a"), ("a;b", "a"), (#"" a #;" b"#, " a #; b"),
         ("", ""), ("\t a", "a"), ("a\nurl = b", "a"),
     ])
     func `a value is read as git reads it`(_ text: Swift.String, _ value: Swift.String) {
@@ -35,6 +35,7 @@ struct `Git.Client.Configuration Tests` {
     @Test(arguments: [
         "", "url = a", "[remote]\nurl = a", "[origin]\nurl = a", "[remote.other]\nurl = a", "[other \"origin\"]\nurl = a",
         "[remote \"origin\"\nurl = a", "[remote \"origin\nurl = a", "[remote \"origin", "[remote", "[",
+        "[core [remote.origin]\nurl = a", "[core]\nname = b # [remote.origin]\nurl = a",
         "[remote \"origin\"]\nurl", "[remote \"origin\"]\n[core]\nurl = a", "[remote \"origin\"]\npushurl = a",
     ])
     func `a text without a url of origin gives none`(_ text: Swift.String) {

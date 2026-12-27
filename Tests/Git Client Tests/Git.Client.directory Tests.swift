@@ -96,6 +96,22 @@ struct `Git.Client.directory Tests` {
     }
 
     @Test
+    func `a folder of git without a configuration, and a git file that names no path, have no origin`() throws {
+        let root = try Git.Fixture.makeRoot()
+
+        defer { Git.Fixture.remove(root) }
+
+        try make(try Git.Fixture.path(root, ".git"))
+        try Git.Fixture.write("ref: refs/heads/main\n", to: try Git.Fixture.path(root, ".git/HEAD"))
+        #expect(Git.Client().origin(containing: root) == nil)
+
+        let part = try Git.Fixture.path(root, "part")
+        try make(part)
+        try Git.Fixture.write("gitdir: a\u{0}b\n", to: try Git.Fixture.path(part, ".git"))
+        #expect(Git.Client().origin(containing: part) == nil)
+    }
+
+    @Test
     func `a git file that names no folder is passed over`() throws {
         let root = try Git.Fixture.makeRoot()
 

@@ -4,31 +4,14 @@ extension Git {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {
-            var component = Component.empty
+            var recent: UInt32 = 0x2F
             for byte in rawValue.utf8 {
-                switch byte {
-                case 0:
+                guard byte != 0, byte != 47 || Self.isComponent(before: recent) else {
                     throw .invalid(rawValue)
-
-                case 47:
-                    guard component == .name else {
-                        throw .invalid(rawValue)
-                    }
-                    component = .empty
-
-                case 46:
-                    component =
-                        switch component {
-                        case .empty: .dot
-                        case .dot: .dots
-                        case .dots, .name: .name
-                        }
-
-                default:
-                    component = .name
                 }
+                recent = recent << 8 | UInt32(byte)
             }
-            guard component == .name else {
+            guard Self.isComponent(before: recent) else {
                 throw .invalid(rawValue)
             }
             self.rawValue = rawValue
@@ -41,6 +24,13 @@ extension Git {
                 return nil
             }
         }
+    }
+}
+
+extension Git.Path {
+    @inline(__always)
+    private static func isComponent(before recent: UInt32) -> Bool {
+        recent & 0xFF != 0x2F && recent & 0xFFFF != 0x2F2E && recent & 0xFF_FFFF != 0x2F_2E2E
     }
 }
 

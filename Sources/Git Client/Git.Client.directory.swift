@@ -5,7 +5,7 @@ internal import Process
 extension Git.Client {
     public func origin(containing path: Path::Path) -> Swift.String? {
         guard let directory = Self.directory(containing: path) else { return nil }
-        let common = Self.line(of: directory, "commondir").flatMap { Self.resolve($0, against: directory) }
+        let common = Self.line(of: directory, "commondir").flatMap { Self.resolve($0, against: directory.string) }
         guard let configuration = Self.contents(of: common ?? directory, "config") else { return nil }
         return Self.origin(configuration: configuration)
     }
@@ -18,8 +18,8 @@ extension Git.Client {
             }
             if let text = joined(current, ".git").flatMap(contents(of:)) {
                 let line = firstLine(text)
-                if line.hasPrefix("gitdir:"), let base = joined(current) {
-                    return resolve(Swift.String(line.dropFirst("gitdir:".count).drop { $0 == " " }), against: base)
+                if line.hasPrefix("gitdir:") {
+                    return resolve(Swift.String(line.dropFirst("gitdir:".count).drop { $0 == " " }), against: current)
                 }
             }
             guard let separator = current.utf8.lastIndex(where: separates) else { return nil }
@@ -27,9 +27,11 @@ extension Git.Client {
         }
     }
 
-    private static func joined(_ prefix: Swift.String, _ suffix: Swift.String? = nil) -> Path::Path? {
-        let text =
-            if let suffix { prefix + "/" + suffix } else if prefix.isEmpty { "/" } else { prefix }
+    private static func joined(_ prefix: Swift.String, _ suffix: Swift.String) -> Path::Path? {
+        validated(prefix + "/" + suffix)
+    }
+
+    private static func validated(_ text: Swift.String) -> Path::Path? {
         do throws(Path::Path.Error) {
             return try Path::Path(validating: text)
         } catch {
@@ -45,13 +47,13 @@ extension Git.Client {
         #endif
     }
 
-    private static func resolve(_ named: Swift.String, against base: Path::Path) -> Path::Path? {
+    private static func resolve(_ named: Swift.String, against base: Swift.String) -> Path::Path? {
         #if os(Windows)
             let absolute = named.utf8.first.map(separates) == true || named.utf8.dropFirst().first == UInt8(ascii: ":")
         #else
             let absolute = named.utf8.first.map(separates) == true
         #endif
-        return absolute ? joined(named) : joined(base.string, named)
+        return absolute ? validated(named) : joined(base, named)
     }
 
     private static func line(of folder: Path::Path, _ name: Swift.String) -> Swift.String? {

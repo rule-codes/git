@@ -17,13 +17,12 @@ extension Git.Command {
                 } else if word == "--" {
                     separator = operands.count
                 } else if word.hasPrefix("--") {
-                    let name = String(word.prefix { $0 != "=" })
                     if let equals = word.firstIndex(of: "=") {
-                        options[name, default: []].append(String(word[word.index(after: equals)...]))
-                    } else if valued.contains(name), let value = rest.popFirst() {
-                        options[name, default: []].append(value)
+                        options[String(word[..<equals]), default: []].append(String(word[word.index(after: equals)...]))
+                    } else if valued.contains(word), let value = rest.popFirst() {
+                        options[word, default: []].append(value)
                     } else {
-                        options[name, default: []].append("")
+                        options[word, default: []].append("")
                     }
                 } else if word.hasPrefix("-"), word.count > 1 {
                     var letters = word.dropFirst()

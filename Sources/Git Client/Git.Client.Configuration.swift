@@ -76,7 +76,7 @@ extension Git.Client.Configuration {
     private mutating func name() -> Swift.String {
         var text: [Swift.UInt8] = []
         text.reserveCapacity(16)
-        while let byte = bytes.first {
+        scan: while let byte = bytes.first {
             switch byte {
             case UInt8(ascii: "a")...UInt8(ascii: "z"), UInt8(ascii: "0")...UInt8(ascii: "9"), UInt8(ascii: "-"),
                 UInt8(ascii: "."):
@@ -86,7 +86,7 @@ extension Git.Client.Configuration {
                 text.append(byte | 0x20)
 
             default:
-                return Swift.String(decoding: text, as: Swift.UTF8.self)
+                break scan
             }
             _ = bytes.popFirst()
         }

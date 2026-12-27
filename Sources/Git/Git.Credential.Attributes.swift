@@ -13,9 +13,15 @@ extension Git.Credential.Attributes {
         var all: [Git.Credential.Attribute] = []
         var rest = Substring(text).utf8
         while !rest.isEmpty {
-            let line = rest.prefix { $0 != 10 }
+            let line: Substring.UTF8View
+            if let end = rest.firstIndex(of: 10) {
+                line = rest[..<end]
+                rest = rest[rest.index(after: end)...]
+            } else {
+                line = rest
+                rest = rest.prefix(0)
+            }
             if line.isEmpty { break }
-            rest = rest.drop { $0 != 10 }.dropFirst()
             guard let equals = line.firstIndex(of: 61) else { throw .line }
             let key = try Git.Credential.Attribute.Key(Swift.String(Substring(line[..<equals])))
             let value = Swift.String(Substring(line[line.index(after: equals)...]))
