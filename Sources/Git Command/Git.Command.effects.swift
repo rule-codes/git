@@ -72,12 +72,11 @@ extension Git.Command {
     }
 
     private static func checkedOut(_ arguments: Arguments) -> [Effect] {
-        let operands = arguments.operands
-        if let separator = arguments.separator {
-            let paths = operands.dropFirst(separator).map { Git.Pathspec($0) }
-            guard !paths.isEmpty else { return operands.isEmpty ? [] : [.tree] }
-            let revision = operands.prefix(separator).first.map { Git.Revision($0) }
-            return [.restores(paths, from: Source(revision))]
+        let operands = arguments.leading
+        if let trailing = arguments.trailing {
+            guard !trailing.isEmpty else { return operands.isEmpty ? [] : [.tree] }
+            let revision = operands.first.map { Git.Revision($0) }
+            return [.restores(trailing.map { Git.Pathspec($0) }, from: Source(revision))]
         }
 
         if arguments.has("-b", "-B", "--orphan") {
@@ -128,16 +127,14 @@ extension Git.Command {
     }
 
     private static func patched(_ arguments: Arguments, input: String?) -> [Effect] {
-        let strip = arguments.value("-p").flatMap { Int($0) } ?? 1
-        guard strip >= 0 else { return [] }
         guard let input else { return [.patch] }
         let patch = Patch(
             input,
-            strip: strip,
+            strip: arguments.value("-p").flatMap { Int($0) } ?? 1,
             directory: arguments.value("--directory"),
             isReversed: arguments.has("-R", "--reverse")
         )
-        return patch.effects
+        return patch?.effects ?? []
     }
 
     private static func stashed(_ words: [String]) -> [Effect] {

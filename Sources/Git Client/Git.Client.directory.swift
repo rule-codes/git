@@ -82,7 +82,7 @@ extension Git.Client {
                 let count = try buffer.withUnsafeMutableBytes { raw in
                     try Swift.Int(clamping: unsafe Kernel.IO.Read.read(descriptor, into: raw))
                 }
-                if count == 0 { return Swift.String(decoding: bytes, as: Swift.UTF8.self) }
+                guard count > 0 else { return Swift.String(decoding: bytes, as: Swift.UTF8.self) }
                 bytes.append(contentsOf: buffer.prefix(count))
             }
         } catch {

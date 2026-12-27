@@ -5,17 +5,17 @@ extension Git.Command {
     internal struct Arguments {
         internal private(set) var options: [String: [String]] = [:]
 
-        internal private(set) var operands: [String] = []
+        internal private(set) var leading: [String] = []
 
-        internal private(set) var separator: Int?
+        internal private(set) var trailing: [String]?
 
         internal init(_ words: [String], valued: Set<String> = []) {
             var rest = ArraySlice(words)
             while let word = rest.popFirst() {
-                if separator != nil {
-                    operands.append(word)
+                if trailing != nil {
+                    trailing?.append(word)
                 } else if word == "--" {
-                    separator = operands.count
+                    trailing = []
                 } else if word.hasPrefix("--") {
                     if let equals = word.firstIndex(of: "=") {
                         options[String(word[..<equals]), default: []].append(String(word[word.index(after: equals)...]))
@@ -40,7 +40,7 @@ extension Git.Command {
                         break
                     }
                 } else {
-                    operands.append(word)
+                    leading.append(word)
                 }
             }
         }
@@ -48,6 +48,10 @@ extension Git.Command {
 }
 
 extension Git.Command.Arguments {
+    internal var operands: [String] {
+        if let trailing { leading + trailing } else { leading }
+    }
+
     internal func has(_ names: String...) -> Bool {
         names.contains { options[$0] != nil }
     }
