@@ -14,4 +14,12 @@ struct `Git.Branch Tests` {
     func `branches sort by their names`() {
         #expect(["topic", "main"].compactMap(Git.Branch.init(rawValue:)).sorted() == ["main", "topic"])
     }
+
+    #if !os(iOS) && !os(tvOS) && !os(watchOS) && !os(visionOS)
+        @Test(.timeLimit(.minutes(1)))
+        func `a literal that is no branch stops the process`() async {
+            await #expect(processExitsWith: .success) { _ = "a" as Git.Branch }
+            await #expect(processExitsWith: .failure) { _ = "" as Git.Branch }
+        }
+    #endif
 }

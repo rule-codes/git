@@ -17,10 +17,9 @@ extension Git.Command {
                 } else if word == "--" {
                     separator = operands.count
                 } else if word.hasPrefix("--") {
-                    let parts = word.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-                    let name = String(parts[0])
-                    if parts.count == 2 {
-                        options[name, default: []].append(String(parts[1]))
+                    let name = String(word.prefix { $0 != "=" })
+                    if let equals = word.firstIndex(of: "=") {
+                        options[name, default: []].append(String(word[word.index(after: equals)...]))
                     } else if valued.contains(name), let value = rest.popFirst() {
                         options[name, default: []].append(value)
                     } else {

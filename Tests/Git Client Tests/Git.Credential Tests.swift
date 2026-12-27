@@ -20,6 +20,14 @@ struct `Git.Credential Tests` {
         #expect(environment["GIT_TERMINAL_PROMPT"] == "0")
     }
 
+    @Test
+    func `every place of the password is hidden, and an empty password hides nothing`() {
+        let said = Array("invented-password, a invented-password b invented-passwor".utf8)
+        #expect(Swift.String(decoding: credential.redacted(said), as: UTF8.self) == "(hidden), a (hidden) b invented-passwor")
+        #expect(credential.redacted([]) == [])
+        #expect(Git.Credential(name: "a", password: "").redacted(said) == said)
+    }
+
     #if !os(Windows)
         @Test
         func `git takes the credential from its helper, and no argument holds the password`() throws {

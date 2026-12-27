@@ -12,4 +12,12 @@ import Testing
         #expect(throws: Git.Remote.Location.Error.invalid(text)) { try Git.Remote.Location(text) }
         #expect(Git.Remote.Location(rawValue: text) == nil)
     }
+
+    #if !os(iOS) && !os(tvOS) && !os(watchOS) && !os(visionOS)
+        @Test(.timeLimit(.minutes(1)))
+        func `a literal that is no remote location stops the process`() async {
+            await #expect(processExitsWith: .success) { _ = "a" as Git.Remote.Location }
+            await #expect(processExitsWith: .failure) { _ = "" as Git.Remote.Location }
+        }
+    #endif
 }

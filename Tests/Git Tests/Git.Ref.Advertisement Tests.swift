@@ -52,5 +52,19 @@ extension `Git.Ref.Advertisement Tests` {
             let records = try Git.Ref.Advertisement.parse(Array("0123456789012345678901234567890123456789\trefs/heads/main".utf8))
             #expect(records.map(\.name.rawValue) == ["refs/heads/main"])
         }
+
+        @Test(arguments: [
+            ("main\trefs/heads/main", Git.Ref.Advertisement.Error.object("main")),
+            ("0123456789012345678901234567890123456789\tmain", .name("main")),
+            ("a", .syntax(0)), ("\n\na", .syntax(2)), ("a\tb\tc", .syntax(0)), ("\n", nil), ("", nil),
+        ])
+        func `a record that cannot be read throws what is wrong and where`(_ text: String, _ error: Git.Ref.Advertisement.Error?) {
+            do throws(Git.Ref.Advertisement.Error) {
+                #expect(try Git.Ref.Advertisement.parse(Array(text.utf8)).isEmpty)
+                #expect(error == nil)
+            } catch let found {
+                #expect(found == error)
+            }
+        }
     }
 }

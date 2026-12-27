@@ -19,16 +19,16 @@ extension Git.Ref.Advertisement {
 
     public static func parse(_ bytes: [UInt8]) throws(Error) -> [Self] {
         var records: [Self] = []
-        var start = bytes.startIndex
+        var rest = ArraySlice(bytes)
 
-        while start < bytes.endIndex {
-            let end = bytes[start...].firstIndex(of: 10) ?? bytes.endIndex
-            let line = bytes[start..<end]
+        while !rest.isEmpty {
+            let line = rest.prefix { $0 != 10 }
+            rest = rest.dropFirst(line.count).dropFirst()
             if !line.isEmpty {
                 guard let tab = line.firstIndex(of: 9),
                     line[line.index(after: tab)...].firstIndex(of: 9) == nil
                 else {
-                    throw .syntax(start)
+                    throw .syntax(line.startIndex)
                 }
                 let objectText = String(decoding: line[..<tab], as: UTF8.self)
                 let nameText = String(decoding: line[line.index(after: tab)...], as: UTF8.self)
@@ -42,7 +42,6 @@ extension Git.Ref.Advertisement {
                 }
                 records.append(.init(object: object, name: name, isPeeled: isPeeled))
             }
-            start = end == bytes.endIndex ? end : bytes.index(after: end)
         }
         return records
     }

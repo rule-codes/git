@@ -45,9 +45,7 @@ extension Git.Client {
         if output.expired, let timeout {
             throw .execution(executable: executable, reason: "did not end within \(timeout)")
         }
-        let stdout: [UInt8] = if let bytes = output.stdout { bytes } else { [] }
-        let stderr: [UInt8] = if let bytes = output.stderr { bytes } else { [] }
-        return (termination: output.status, stdout: stdout, stderr: stderr)
+        return (termination: output.status, stdout: Self.captured(output.stdout), stderr: Self.captured(output.stderr))
     }
 
     internal func bytes(
@@ -88,16 +86,19 @@ extension Git.Client {
         _ arguments: [Swift.String],
         at directory: Path::Path? = nil
     ) throws(Error) -> Swift.String {
-        let bytes = try bytes(arguments, at: directory)
-        var start = bytes.startIndex
-        var end = bytes.endIndex
-        while start < end, [9, 10, 13, 32].contains(bytes[start]) {
-            start = bytes.index(after: start)
+        var rest = ArraySlice(try bytes(arguments, at: directory)).drop(while: Self.isBlank)
+        while let last = rest.last, Self.isBlank(last) {
+            rest = rest.dropLast()
         }
-        while start < end, [9, 10, 13, 32].contains(bytes[bytes.index(before: end)]) {
-            end = bytes.index(before: end)
-        }
-        return Swift.String(decoding: bytes[start..<end], as: UTF8.self)
+        return Swift.String(decoding: rest, as: UTF8.self)
+    }
+
+    private static func isBlank(_ byte: UInt8) -> Swift.Bool {
+        byte == 32 || byte == 10 || byte == 9 || byte == 13
+    }
+
+    private static func captured(_ stream: [UInt8]?) -> [UInt8] {
+        stream ?? []
     }
 }
 
@@ -128,15 +129,15 @@ extension Git.Client {
 
 extension Git.Client {
 
-    public static let installed: Swift.String = {
+    public static let installed: Swift.String = executable(named: "git")
+
+    internal static func executable(named name: Swift.String) -> Swift.String {
         do throws(Process.Error) {
-            return try Process.Spawn.Executable.resolve(executableName)
+            return try Process.Spawn.Executable.resolve(name)
         } catch {
             return conventionalPath
         }
-    }()
-
-    static let executableName = "git"
+    }
 
     #if os(Windows)
         static let conventionalPath = #"C:\Program Files\Git\cmd\git.exe"#
@@ -513,26 +514,26 @@ extension Git.Client {
 
     private func log(_ selection: [Swift.String], at directory: Path::Path) throws(Error) -> [Git.Commit] {
         let output = try bytes(["log", "--format=%H%x00%an%x00%ae%x00%at%x00%B%x00"] + selection, at: directory)
-        let fields = output.split(separator: 0, omittingEmptySubsequences: false)
+        var fields = ArraySlice(output.split(separator: 0, omittingEmptySubsequences: false))
         var commits: [Git.Commit] = []
-        var index = fields.startIndex
-        while index + 4 < fields.endIndex {
-            let hash = Swift.String(decoding: fields[index], as: UTF8.self).filter { !$0.isWhitespace }
+        while let object = fields.popFirst(), let name = fields.popFirst(), let address = fields.popFirst(),
+            let date = fields.popFirst(), let message = fields.popFirst()
+        {
+            let hash = Swift.String(decoding: object, as: UTF8.self).filter { !$0.isWhitespace }
             guard let id = Git.Object.ID(rawValue: hash) else { throw .object(hash) }
-            let seconds = Swift.String(decoding: fields[index + 3], as: UTF8.self)
+            let seconds = Swift.String(decoding: date, as: UTF8.self)
             guard let time = Int64(seconds) else { throw .time(seconds) }
             commits.append(
                 Git.Commit(
                     id: id,
-                    message: Swift.String(decoding: fields[index + 4], as: UTF8.self),
+                    message: Swift.String(decoding: message, as: UTF8.self),
                     author: Git.Commit.Author(
-                        name: Swift.String(decoding: fields[index + 1], as: UTF8.self),
-                        address: Swift.String(decoding: fields[index + 2], as: UTF8.self)
+                        name: Swift.String(decoding: name, as: UTF8.self),
+                        address: Swift.String(decoding: address, as: UTF8.self)
                     ),
                     time: Time.Instant(secondsSinceUnixEpoch: time)
                 )
             )
-            index += 5
         }
         return commits
     }
@@ -572,14 +573,14 @@ extension Git.Client {
         }
         var contents: [Git.Path: [UInt8]] = [:]
         contents.reserveCapacity(paths.count)
-        var rest = output.stdout[...]
+        var rest = ArraySlice(output.stdout)
         for path in paths {
             guard let end = rest.firstIndex(of: 0) else { throw .paths("no answer for \(path)") }
             let answer = Swift.String(decoding: rest[..<end], as: UTF8.self)
             rest = rest[rest.index(after: end)...]
             if answer.hasSuffix(" missing") { continue }
             let words = answer.split(separator: " ")
-            guard words.count == 2, let size = words.last.flatMap({ Swift.Int($0) }), size < rest.count else {
+            guard words.count == 2, let size = words.last.flatMap({ Swift.Int($0) }), size >= 0, size < rest.count else {
                 throw .paths("unreadable answer for \(path): \(answer)")
             }
             if words.first == "blob" { contents[path] = Array(rest.prefix(size)) }

@@ -21,13 +21,13 @@ extension Git.Client.Configuration {
         while let byte = bytes.first {
             switch byte {
             case UInt8(ascii: " "), UInt8(ascii: "\t"), UInt8(ascii: "\r"), UInt8(ascii: "\n"):
-                bytes.removeFirst()
+                _ = bytes.popFirst()
 
             case UInt8(ascii: "#"), UInt8(ascii: ";"):
                 skipLine()
 
             case UInt8(ascii: "["):
-                bytes.removeFirst()
+                _ = bytes.popFirst()
                 within = header()
 
             default:
@@ -37,7 +37,7 @@ extension Git.Client.Configuration {
                     skipLine()
                     continue
                 }
-                bytes.removeFirst()
+                _ = bytes.popFirst()
                 let value = value()
                 if within, key == "url" { return value }
             }
@@ -50,11 +50,11 @@ extension Git.Client.Configuration {
         skipBlanks()
         var subsection: Swift.String?
         if bytes.first == UInt8(ascii: "\"") {
-            bytes.removeFirst()
+            _ = bytes.popFirst()
             var text: [Swift.UInt8] = []
             text.reserveCapacity(16)
             while let byte = bytes.first, byte != UInt8(ascii: "\n") {
-                bytes.removeFirst()
+                _ = bytes.popFirst()
                 if byte == UInt8(ascii: "\"") { break }
                 if byte == UInt8(ascii: "\\"), let escaped = bytes.popFirst() {
                     text.append(escaped)
@@ -68,7 +68,7 @@ extension Git.Client.Configuration {
             skipLine()
             return false
         }
-        bytes.removeFirst()
+        _ = bytes.popFirst()
         guard let subsection else { return section == "remote.origin" }
         return section == "remote" && subsection == "origin"
     }
@@ -83,12 +83,12 @@ extension Git.Client.Configuration {
                 text.append(byte)
 
             case UInt8(ascii: "A")...UInt8(ascii: "Z"):
-                text.append(byte - UInt8(ascii: "A") + UInt8(ascii: "a"))
+                text.append(byte | 0x20)
 
             default:
                 return Swift.String(decoding: text, as: Swift.UTF8.self)
             }
-            bytes.removeFirst()
+            _ = bytes.popFirst()
         }
         return Swift.String(decoding: text, as: Swift.UTF8.self)
     }
@@ -117,10 +117,10 @@ extension Git.Client.Configuration {
             blanks.removeAll(keepingCapacity: true)
             switch byte {
             case UInt8(ascii: "\""):
-                quoted.toggle()
+                quoted = !quoted
 
             case UInt8(ascii: "\\"):
-                if bytes.first == UInt8(ascii: "\r") { bytes.removeFirst() }
+                if bytes.first == UInt8(ascii: "\r") { _ = bytes.popFirst() }
                 switch bytes.popFirst() {
                 case UInt8(ascii: "\n"), nil: break
                 case UInt8(ascii: "n"): text.append(UInt8(ascii: "\n"))
@@ -138,7 +138,7 @@ extension Git.Client.Configuration {
 
     private mutating func skipBlanks() {
         while bytes.first == UInt8(ascii: " ") || bytes.first == UInt8(ascii: "\t") {
-            bytes.removeFirst()
+            _ = bytes.popFirst()
         }
     }
 

@@ -82,6 +82,65 @@ extension `Git.Client Tests` {
         }
 
         @Test
+        func `a remote that holds only a longer ref with that ending lacks the ref`() throws {
+            let root = try Git.Fixture.makeRoot()
+            let source = try Git.Fixture.path(root, "source")
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: source, worktree: .created)
+            try client.configure("user.email", "workspace@swift.institute", at: source)
+            try client.configure("user.name", "Workspace Tests", at: source)
+            try Git.Fixture.write("first\n", to: try Git.Fixture.path(source, "Fixture.txt"))
+            try client.add(at: source)
+            _ = try client.commit(message: "first", at: source)
+            try command(client, ["update-ref", "refs/tags/refs/notes/main", "HEAD"], at: source)
+
+            let ref = try Git.Ref.Name("refs/notes/main")
+            #expect(throws: Git.Client.Error.missing(ref)) {
+                try client.probe(source.string, ref: ref)
+            }
+        }
+
+        @Test
+        func `a folder is a repository or is not, and a git that cannot be started says neither`() throws {
+            let root = try Git.Fixture.makeRoot()
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            #expect(try !client.repository(at: root))
+            let absent = Git.Client(executable: try Git.Fixture.path(root, "absent").string)
+            #expect(throws: Git.Client.Error.self) { try absent.repository(at: root) }
+            try client.initialize(at: root, worktree: .created)
+            #expect(try client.repository(at: root))
+        }
+
+        @Test
+        func `a later commit is no ancestor of an earlier one`() throws {
+            let root = try Git.Fixture.makeRoot()
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: root, worktree: .created)
+            try client.configure("user.email", "workspace@swift.institute", at: root)
+            try client.configure("user.name", "Workspace Tests", at: root)
+            let file = try Git.Fixture.path(root, "Fixture.txt")
+            try Git.Fixture.write("first\n", to: file)
+            try client.add(at: root)
+            let first = try client.commit(message: "first", at: root)
+            try Git.Fixture.write("second\n", to: file)
+            try client.add(at: root)
+            let second = try client.commit(message: "second", at: root)
+            #expect(try !client.ancestor(second, of: first, at: root))
+        }
+
+        @Test
+        func `a program that is not installed is looked for where git usually is`() {
+            #expect(Git.Client.executable(named: "git-that-nobody-installs") == Git.Client.conventionalPath)
+            #expect(Git.Client.executable(named: "git") == Git.Client.installed)
+        }
+
+        @Test
         func `isolated clone proves ancestry and exact object fetch`() throws {
             let root = try Git.Fixture.makeRoot()
             let source = try Git.Fixture.path(root, "source")

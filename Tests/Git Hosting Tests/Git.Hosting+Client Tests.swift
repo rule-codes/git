@@ -78,10 +78,24 @@
             await #expect(throws: Git.Hosting.Failure.unknown) {
                 try await hosting.repositories(of: Git.Hosting.Owner(name: root.string + "/missing"))
             }
+            await #expect(throws: Git.Hosting.Failure.unknown) {
+                try await hosting.repositories(of: Git.Hosting.Owner(name: ""))
+            }
             for name in ["notes", "missing", "..", "a/b", ""] {
                 await #expect(throws: Git.Hosting.Failure.unknown) {
                     try await hosting.commits(in: Git.Repository(owner: owner, name: name), since: nil, limit: 1)
                 }
+            }
+        }
+
+        @Test
+        func `the commits of a checkout without a commit are unavailable`() async throws {
+            let root = try Self.folder()
+            defer { try? FileManager.default.removeItem(atPath: root.string) }
+            _ = try Self.checkout(root, "empty", commits: [], client: Git.Client())
+            let hosting = Git.Hosting.checkouts()
+            await #expect(throws: Git.Hosting.Failure.unavailable) {
+                try await hosting.commits(in: Git.Repository(owner: Git.Hosting.Owner(name: root.string), name: "empty"), since: nil, limit: 1)
             }
         }
     }

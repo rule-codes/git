@@ -89,6 +89,36 @@ struct `Git.Client.directory Tests` {
         #expect(client.origin(containing: root) == nil)
     }
 
+    @Test
+    func `a folder git does not hold, up to the top, has no origin`() throws {
+        #expect(Git.Client().origin(containing: try Path::Path(validating: "/absent/folder")) == nil)
+        #expect(Git.Client().origin(containing: try Path::Path(validating: "absent")) == nil)
+    }
+
+    @Test
+    func `a git file that names no folder is passed over`() throws {
+        let root = try Git.Fixture.makeRoot()
+
+        defer { Git.Fixture.remove(root) }
+
+        try repository(at: root, configuration: "[remote \"origin\"]\n\turl = above\n")
+        let part = try Git.Fixture.path(root, "part")
+        try make(part)
+        try Git.Fixture.write("no folder\n", to: try Git.Fixture.path(part, ".git"))
+        #expect(Git.Client().origin(containing: part) == "above")
+    }
+
+    @Test
+    func `a configuration longer than one read is read whole`() throws {
+        let root = try Git.Fixture.makeRoot()
+
+        defer { Git.Fixture.remove(root) }
+
+        let comment = Swift.String(repeating: "# a comment\n", count: 1_000)
+        try repository(at: root, configuration: comment + "[remote \"origin\"]\n\turl = below\n")
+        #expect(Git.Client().origin(containing: root) == "below")
+    }
+
     private func repository(at top: Path::Path, configuration: Swift.String) throws {
         let folder = try Git.Fixture.path(top, ".git")
         try make(folder)

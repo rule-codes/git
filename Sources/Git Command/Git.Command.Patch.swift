@@ -37,7 +37,7 @@ extension Git.Command {
                     renamedFrom = line.dropFirst(12)
                 } else if line.hasPrefix("rename to "), let from = renamedFrom {
                     let to = line.dropFirst(10)
-                    let kept = max(strip - 1, 0)
+                    let kept = strip > 0 ? strip - 1 : 0
                     if let source = path(isReversed ? to : from, strip: kept) {
                         append(.removes(source))
                     }
@@ -74,12 +74,13 @@ extension Git.Command.Patch {
             case UInt8(ascii: "n"): bytes.append(10)
 
             case UInt8(ascii: "0")...UInt8(ascii: "7"):
-                var value = Int(escaped - UInt8(ascii: "0"))
+                var value = escaped & 7
                 for _ in 0..<2 {
-                    guard let digit = rest.popFirst() else { break }
-                    value = value * 8 + Int(digit) - Int(UInt8(ascii: "0"))
+                    guard let digit = rest.first, UInt8(ascii: "0")...UInt8(ascii: "7") ~= digit else { break }
+                    value = value << 3 | digit & 7
+                    rest = rest.dropFirst()
                 }
-                bytes.append(UInt8(truncatingIfNeeded: value))
+                bytes.append(value)
 
             default: bytes.append(escaped)
             }

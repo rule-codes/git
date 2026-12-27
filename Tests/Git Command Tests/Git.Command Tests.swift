@@ -194,4 +194,155 @@ struct `Git.Command Tests` {
         let text = "--- /dev/null\n+++ b/New.swift\n"
         #expect(`Git.Command Tests`.effects(["git", "apply", "-p0"], input: text) == [.writes(Git.Pathspec("b/New.swift"))])
     }
+
+    @Test(arguments: ["-p-1", "-p-9223372036854775808"])
+    func `a patch that strips fewer than no folders is refused by git and writes nothing`(_ strip: String) {
+        let text = "--- a/Old.swift\n+++ b/Old.swift\nrename from Old.swift\nrename to New.swift\n"
+        #expect(`Git.Command Tests`.effects(["git", "apply", strip], input: text) == [])
+        #expect(`Git.Command Tests`.effects(["git", "am", strip], input: text) == [])
+    }
+
+    @Test(arguments: [
+        ["git"],
+        ["git", "reset", "--soft", "HEAD~1"],
+        ["git", "pull", "--dry-run"],
+        ["git", "merge", "--quit"],
+        ["git", "rebase", "--quit"],
+        ["git", "switch", "-c", "next"],
+        ["git", "checkout"],
+        ["git", "checkout", "-b", "next"],
+        ["git", "checkout", "--"],
+        ["git", "mv", "-n", "A", "B"],
+        ["git", "mv", "--dry-run", "A", "B"],
+        ["git", "mv"],
+        ["git", "mv", "A"],
+        ["git", "rm", "-n", "A"],
+        ["git", "rm", "--dry-run", "A"],
+        ["git", "restore"],
+        ["git", "restore", "-S", "Package.resolved"],
+        ["git", "apply", "--stat", "x.diff"],
+        ["git", "apply", "--numstat", "x.diff"],
+        ["git", "apply", "--summary", "x.diff"],
+        ["git", "apply", "--cached", "x.diff"],
+        ["git", "am", "--continue"],
+        ["git", "am", "-r"],
+        ["git", "am", "--resolved"],
+        ["git", "am", "--skip"],
+        ["git", "am", "--quit"],
+        ["git", "am", "--show-current-patch"],
+        ["git", "add", "-f"],
+        ["git", "add", "-A"],
+        ["git", "add", "-f", "-n", "Package.resolved"],
+        ["git", "add", "-f", "--dry-run", "Package.resolved"],
+        ["git", "show", "HEAD"],
+        ["git", "show", "HEAD:"],
+        ["git", "show", ":"],
+    ])
+    func `a command that git refuses, only reports or keeps to its own records writes nothing`(_ words: [String]) {
+        #expect(`Git.Command Tests`.effects(words) == [])
+    }
+
+    @Test(arguments: [
+        ["git", "reset", "--merge"],
+        ["git", "reset", "--keep"],
+        ["git", "rebase", "main"],
+        ["git", "cherry-pick", "HEAD~1"],
+        ["git", "revert", "HEAD"],
+        ["git", "switch", "--orphan", "next"],
+        ["git", "switch", "-c", "next", "main"],
+        ["git", "switch", "-C", "next", "main"],
+        ["git", "switch", "--create", "next", "main"],
+        ["git", "switch", "--force-create", "next", "main"],
+        ["git", "checkout", "--orphan", "next"],
+        ["git", "checkout", "-B", "next", "main"],
+        ["git", "checkout", "main", "--"],
+        ["git", "checkout", "v1.2"],
+        ["git", "checkout", "v1.a"],
+        ["git", "checkout", ""],
+        ["git", "am", "--abort"],
+        ["git", "stash"],
+        ["git", "stash", "-u"],
+        ["git", "stash", "branch", "next"],
+        ["git", "stash", "push", "--staged", "Package.resolved"],
+        ["git", "stash", "push", "-S", "Package.resolved"],
+        ["git", "stash", "push", "-m", "a message"],
+        ["git", "stash", "push", "--message", "a message"],
+        ["git", "stash", "save", "a message"],
+    ])
+    func `a command that moves the tree to another state says so`(_ words: [String]) {
+        #expect(`Git.Command Tests`.effects(words) == [.tree])
+    }
+
+    @Test(arguments: [".", "..", "Sources/", "./main", "../main", ":main", "main*", "main?", "[m]ain", "a/main.swift"])
+    func `a checkout of a word that reads as a path returns that path`(_ word: String) {
+        #expect(`Git.Command Tests`.effects(["git", "checkout", word]) == [.restores([Git.Pathspec(word)], from: .held)])
+    }
+
+    @Test
+    func `a restore of both the index and the tree returns the files`() {
+        for options in [["-S", "-W"], ["--staged", "--worktree"], ["-SW"]] {
+            #expect(
+                `Git.Command Tests`.effects(["git", "restore"] + options + ["Package.resolved"])
+                    == [.restores([`Git.Command Tests`.pins], from: .held)]
+            )
+        }
+    }
+
+    @Test
+    func `mv into a folder keeps the name of the source`() {
+        #expect(
+            `Git.Command Tests`.effects(["git", "mv", "a/B.swift", "Sources/"])
+                == [.removes(Git.Pathspec("a/B.swift")), .writes(Git.Pathspec("Sources/B.swift"))]
+        )
+        #expect(
+            `Git.Command Tests`.effects(["git", "mv", "a/b//", "Sources/"])
+                == [.removes(Git.Pathspec("a/b//")), .writes(Git.Pathspec("Sources/b"))]
+        )
+        #expect(
+            `Git.Command Tests`.effects(["git", "mv", "/", "Sources/"])
+                == [.removes(Git.Pathspec("/")), .writes(Git.Pathspec("Sources/"))]
+        )
+    }
+
+    @Test
+    func `apply does what it is told beside a report, and a patch that is not at hand is named as one`() {
+        #expect(
+            `Git.Command Tests`.effects(["git", "apply", "--stat", "--apply"], input: `Git.Command Tests`.patch)
+                == [.writes(Git.Pathspec("Sources/Shop SQL/Order.swift")), .removes(Git.Pathspec("Old.swift"))]
+        )
+        #expect(`Git.Command Tests`.effects(["git", "apply"]) == [.patch])
+        #expect(`Git.Command Tests`.effects(["git", "am"]) == [.patch])
+    }
+
+    @Test
+    func `a forced add of everything forces the whole folder`() {
+        #expect(`Git.Command Tests`.effects(["git", "add", "-f", "-A"]) == [.forces([Git.Pathspec(".")])])
+        #expect(`Git.Command Tests`.effects(["git", "add", "--force", "--all"]) == [.forces([Git.Pathspec(".")])])
+    }
+
+    @Test
+    func `show of a stage names its path`() {
+        #expect(`Git.Command Tests`.effects(["git", "show", ":1:a"]) == [.shows(Git.Pathspec("a"), at: nil)])
+        #expect(`Git.Command Tests`.effects(["git", "show", ":x:a"]) == [.shows(Git.Pathspec("x:a"), at: nil)])
+        #expect(`Git.Command Tests`.effects(["git", "show", ":1a"]) == [.shows(Git.Pathspec("1a"), at: nil)])
+        #expect(`Git.Command Tests`.effects(["git", "show", "HEAD:1:a"]) == [.shows(Git.Pathspec("1:a"), at: Git.Revision("HEAD"))])
+    }
+
+    @Test
+    func `a folder that is no path is left out, and one without a value ends the command`() {
+        #expect(Git.Command(words: ["git", "-C", "", "pull"]) == Git.Command(directories: [], effects: [.tree]))
+        #expect(Git.Command(words: ["git", "-C"]) == Git.Command(directories: [], effects: []))
+        #expect(Git.Command(words: ["git", "-c"]) == Git.Command(directories: [], effects: []))
+    }
+
+    @Test(arguments: ["-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"])
+    func `the value of a global option is no command`(_ option: String) {
+        #expect(`Git.Command Tests`.effects(["git", option, "pull", "status"]) == [])
+    }
+
+    @Test
+    func `letters after one dash are read apart`() {
+        #expect(`Git.Command Tests`.effects(["git", "add", "-vf", "-", "Package.resolved"]) == [.forces([Git.Pathspec("-"), `Git.Command Tests`.pins])])
+        #expect(`Git.Command Tests`.effects(["git", "restore", "-qs", "main", "Package.resolved"]) == [.restores([`Git.Command Tests`.pins], from: .revision(Git.Revision("main")))])
+    }
 }

@@ -6,47 +6,39 @@ extension Git {
 extension Git.Status {
     public static func parse(_ bytes: [UInt8]) throws(Error) -> [Entry] {
         var entries: [Entry] = []
-        var start = bytes.startIndex
+        var rest = ArraySlice(bytes)
 
-        while start < bytes.endIndex {
-            guard bytes.distance(from: start, to: bytes.endIndex) >= 4 else {
+        while !rest.isEmpty {
+            let start = rest.startIndex
+            guard rest.count >= 4, let first = rest.popFirst() else {
                 throw .syntax(start)
             }
-            let treeIndex = bytes.index(after: start)
-            let space = bytes.index(after: treeIndex)
-            guard bytes[space] == 32 else {
+            let position = rest.startIndex
+            guard let second = rest.popFirst(), rest.popFirst() == 32 else {
                 throw .syntax(start)
             }
-            guard let index = Code(rawValue: bytes[start]) else {
-                throw .code(bytes[start], start)
+            guard let index = Code(rawValue: first) else {
+                throw .code(first, start)
             }
-            guard let tree = Code(rawValue: bytes[treeIndex]) else {
-                throw .code(bytes[treeIndex], treeIndex)
+            guard let tree = Code(rawValue: second) else {
+                throw .code(second, position)
             }
 
-            let pathStart = bytes.index(after: space)
-            guard let pathEnd = bytes[pathStart...].firstIndex(of: 0), pathStart != pathEnd
-            else {
-                throw .path(pathStart)
-            }
-            let path = Array(bytes[pathStart..<pathEnd])
-            start = bytes.index(after: pathEnd)
-
+            let path = try Self.path(from: &rest)
             let moved =
                 index == .renamed || index == .copied || tree == .renamed || tree == .copied
-            let origin: [UInt8]?
-            if moved {
-                guard let originEnd = bytes[start...].firstIndex(of: 0), start != originEnd
-                else {
-                    throw .path(start)
-                }
-                origin = Array(bytes[start..<originEnd])
-                start = bytes.index(after: originEnd)
-            } else {
-                origin = nil
-            }
+            let origin = moved ? try Self.path(from: &rest) : nil
             entries.append(.init(index: index, tree: tree, path: path, origin: origin))
         }
         return entries
+    }
+
+    private static func path(from rest: inout ArraySlice<UInt8>) throws(Error) -> [UInt8] {
+        let path = rest.prefix { $0 != 0 }
+        rest = rest.dropFirst(path.count)
+        guard !path.isEmpty, rest.popFirst() == 0 else {
+            throw .path(path.startIndex)
+        }
+        return Array(path)
     }
 }

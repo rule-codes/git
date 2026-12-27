@@ -4,28 +4,31 @@ extension Git {
         public let rawValue: String
 
         public init(_ rawValue: String) throws(Error) {
-            var length = 0
-            var dots = 0
+            var component = Component.empty
             for byte in rawValue.utf8 {
                 switch byte {
                 case 0:
                     throw .invalid(rawValue)
 
                 case 47:
-                    guard length > 0, length > 2 || dots < length else {
+                    guard component == .name else {
                         throw .invalid(rawValue)
                     }
-                    length = 0
-                    dots = 0
+                    component = .empty
+
+                case 46:
+                    component =
+                        switch component {
+                        case .empty: .dot
+                        case .dot: .dots
+                        case .dots, .name: .name
+                        }
 
                 default:
-                    length += 1
-                    if byte == 46 {
-                        dots += 1
-                    }
+                    component = .name
                 }
             }
-            guard length > 0, length > 2 || dots < length else {
+            guard component == .name else {
                 throw .invalid(rawValue)
             }
             self.rawValue = rawValue

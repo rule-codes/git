@@ -15,7 +15,7 @@ extension Git.Credential.Attributes {
         while !rest.isEmpty {
             let line = rest.prefix { $0 != 10 }
             if line.isEmpty { break }
-            rest = rest[line.endIndex...].dropFirst()
+            rest = rest.drop { $0 != 10 }.dropFirst()
             guard let equals = line.firstIndex(of: 61) else { throw .line }
             let key = try Git.Credential.Attribute.Key(Swift.String(Substring(line[..<equals])))
             let value = Swift.String(Substring(line[line.index(after: equals)...]))

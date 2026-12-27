@@ -7,13 +7,13 @@ enum `Git.Path Tests` {}
 extension `Git.Path Tests` {
     @Suite
     struct Test {
-        @Test(arguments: ["README.md", ".github/metadata.yaml", "Sources/A B/c.swift", "a\u{1}b", "a\\b", ".hidden/..x"])
+        @Test(arguments: ["README.md", ".github/metadata.yaml", "Sources/A B/c.swift", "a\u{1}b", "a\\b", ".hidden/..x", "...", ".../a", "..a", ".a/a."])
         func `a path as Git lists it is accepted`(_ value: String) throws {
             #expect(try Git.Path(value).rawValue == value)
             #expect(Git.Path(rawValue: value)?.rawValue == value)
         }
 
-        @Test(arguments: ["", "/a", "a/", "a//b", "./a", "a/./b", "a/..", "../a", "a\u{0}b"])
+        @Test(arguments: ["", "/a", "a/", "a//b", "./a", "a/./b", "a/..", "../a", ".", "..", "a/.", "a/", "/", "./", "a\u{0}b"])
         func `a path Git would not list is refused`(_ value: String) {
             #expect(throws: Git.Path.Error.invalid(value)) { try Git.Path(value) }
             #expect(Git.Path(rawValue: value) == nil)
@@ -48,5 +48,13 @@ extension `Git.Path Tests` {
         func `paths order as their text`() {
             #expect(Git.Path("a/b") < Git.Path("b"))
         }
+
+        #if !os(iOS) && !os(tvOS) && !os(watchOS) && !os(visionOS)
+            @Test(.timeLimit(.minutes(1)))
+            func `a literal that is no path stops the process`() async {
+                await #expect(processExitsWith: .success) { _ = "a" as Git.Path }
+                await #expect(processExitsWith: .failure) { _ = "" as Git.Path }
+            }
+        #endif
     }
 }

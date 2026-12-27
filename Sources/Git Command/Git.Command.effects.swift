@@ -74,9 +74,9 @@ extension Git.Command {
     private static func checkedOut(_ arguments: Arguments) -> [Effect] {
         let operands = arguments.operands
         if let separator = arguments.separator {
-            let paths = operands[separator...].map { Git.Pathspec($0) }
+            let paths = operands.dropFirst(separator).map { Git.Pathspec($0) }
             guard !paths.isEmpty else { return operands.isEmpty ? [] : [.tree] }
-            let revision = separator > 0 ? Git.Revision(operands[0]) : nil
+            let revision = operands.prefix(separator).first.map { Git.Revision($0) }
             return [.restores(paths, from: Source(revision))]
         }
 
@@ -128,10 +128,12 @@ extension Git.Command {
     }
 
     private static func patched(_ arguments: Arguments, input: String?) -> [Effect] {
+        let strip = arguments.value("-p").flatMap { Int($0) } ?? 1
+        guard strip >= 0 else { return [] }
         guard let input else { return [.patch] }
         let patch = Patch(
             input,
-            strip: arguments.value("-p").flatMap { Int($0) } ?? 1,
+            strip: strip,
             directory: arguments.value("--directory"),
             isReversed: arguments.has("-R", "--reverse")
         )
@@ -185,7 +187,7 @@ extension Git.Command {
     private static func name(of path: String) -> Substring? {
         var rest = Substring(path)
         while rest.last == "/" {
-            rest.removeLast()
+            rest = rest.dropLast()
         }
         guard let slash = rest.lastIndex(of: "/") else { return rest.isEmpty ? nil : rest }
         return rest[rest.index(after: slash)...]

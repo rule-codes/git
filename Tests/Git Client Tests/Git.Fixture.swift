@@ -56,6 +56,18 @@ extension Git.Fixture {
         }
     }
 
+    static func answering(_ format: Swift.String, code: Swift.Int = 0, in folder: Path::Path) throws(Error) -> Git.Client {
+        let script = try path(folder, unique("git-", ""))
+        let text = "#!/bin/sh\nprintf '\(format)'\nexit \(code)\n"
+        do throws(Git.Client.Error) {
+            _ = try Git.Client(executable: "/bin/sh")
+                .result(["-c", #"cat > "$0" && chmod 700 "$0""#, script.string], input: Array(text.utf8))
+        } catch {
+            throw Error(description: "\(error)")
+        }
+        return Git.Client(executable: script.string)
+    }
+
     static func read(_ path: Path::Path) throws(Error) -> Swift.String {
         do {
             return try Swift.String(contentsOfFile: path.string, encoding: .utf8)
