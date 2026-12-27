@@ -15,11 +15,11 @@
         let root: Path::Path
         let answer: Swift.String
 
-        init() throws {
+        init(answer text: Swift.String = "'%040d\\n' 1") throws {
             let folder = try Path::Path(validating: "/tmp")
-            let script = "/tmp/git-allocations-\(getpid())"
+            let script = "/tmp/git-allocations-\(getpid())-\(text.utf8.count)"
             let file = try #require(unsafe fopen(script, "w"))
-            _ = unsafe fputs("#!/bin/sh\nprintf '%040d\\n' 1\n", file)
+            _ = unsafe fputs("#!/bin/sh\nprintf \(text)\n", file)
             _ = unsafe fclose(file)
             _ = unsafe chmod(script, 0o700)
             root = folder
@@ -342,6 +342,19 @@
             // CEILING: The call builds git's argument list from several parts, starts the child and reads its streams.
             Self.record("Git.Client.upstream(_:at:)", expected: 11) {
                 do throws(Git.Client.Error) { Benchmark.consume(try client.upstream(branch, at: root)) } catch { Benchmark.consume(error) }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `reading the files of a commit holds what starting git takes and each file`() throws {
+            let stand = try Stand(answer: "'blob 1\\0a\\0'")
+            let root = stand.root
+            let client = Git.Client(executable: stand.answer)
+            let commit = try Git.Object.ID("0123456789012345678901234567890123456789")
+            let paths: [Git.Path] = ["a"]
+            // CEILING: The call builds git's argument list and the names it asks for, starts the child, reads its streams and keeps each file.
+            Self.record("Git.Client.contents(of: [Git.Path], at: Git.Object.ID, in: Path::Path)", expected: 31) {
+                do throws(Git.Client.Error) { Benchmark.consume(try client.contents(of: paths, at: commit, in: root)) } catch { Benchmark.consume(error) }
             }
         }
     }
