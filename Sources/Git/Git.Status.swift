@@ -1,6 +1,6 @@
 extension Git {
 
-    @frozen public enum Status: Sendable {}
+    public enum Status: Sendable {}
 }
 
 extension Git.Status {

@@ -1,4 +1,4 @@
 extension Git {
 
-    @frozen public enum Ref: Sendable {}
+    public enum Ref: Sendable {}
 }
