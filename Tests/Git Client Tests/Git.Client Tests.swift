@@ -168,6 +168,7 @@ extension `Git.Client Tests` {
 
             try client.clone(source.string, branch: "main", worktree: .omitted, to: remote)
             #expect(try client.ancestor(first, of: second, at: remote))
+            #expect(!Git.Fixture.exists(try Git.Fixture.path(remote, ".git")))
 
             try client.initialize(at: probe, worktree: .omitted)
             let destination = try Git.Ref.Name("refs/probe/main")

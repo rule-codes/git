@@ -28,6 +28,14 @@ struct `Git.Credential Tests` {
         #expect(Git.Credential(name: "a", password: "").redacted(said) == said)
     }
 
+    @Test
+    func `a command with a credential gives what git wrote`() throws {
+        let root = try Git.Fixture.makeRoot()
+        defer { Git.Fixture.remove(root) }
+        let said = try Git.Client().bytes(["--version"], credential: credential, at: root)
+        #expect(said.starts(with: "git version ".utf8))
+    }
+
     #if !os(Windows)
         @Test
         func `git takes the credential from its helper, and no argument holds the password`() throws {

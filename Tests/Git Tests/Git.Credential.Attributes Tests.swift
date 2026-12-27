@@ -14,6 +14,10 @@ struct `Git.Credential.Attributes Tests` {
         try attributes.append("x-access-token", for: .username)
         try attributes.append("invented=password with spaces ", for: .password)
         try attributes.append("", for: .username)
+        #expect(
+            attributes.text
+                == "protocol=https\nhost=example.invalid:8443\npath=owner/name.git\nusername=x-access-token\npassword=invented=password with spaces \nusername=\n\n"
+        )
         #expect(try Git.Credential.Attributes(parsing: attributes.text) == attributes)
         #expect(try Git.Credential.Attributes(parsing: Git.Credential.Attributes().text) == .init())
     }

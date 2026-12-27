@@ -103,6 +103,9 @@ extension `Git.Client Tests` {
             #expect(Set(try client.paths(at: source)) == [".gitignore", "Fixture.txt"])
             try client.add(forcing: ["Ignored.txt"], at: source)
             #expect(try client.staged(at: source) == ["Ignored.txt"])
+            try Git.Fixture.write("dashed\n", to: try Git.Fixture.path(source, "--dashed.txt"))
+            try client.add(forcing: ["--dashed.txt"], at: source)
+            #expect(try client.staged(at: source) == ["--dashed.txt", "Ignored.txt"])
         }
 
         @Test
