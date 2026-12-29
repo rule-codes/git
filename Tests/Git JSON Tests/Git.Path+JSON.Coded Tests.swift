@@ -12,7 +12,7 @@
             @Test
             func `a path is coded as its text`() throws {
                 let path: Git.Path = ".github/metadata.yaml"
-                #expect(Git.Path.serialize(path) == .string(".github/metadata.yaml"))
+                #expect(try Git.Path.serialize(path) == .string(".github/metadata.yaml"))
                 #expect(try Git.Path.deserialize(.string(".github/metadata.yaml")) == path)
             }
 

@@ -13,7 +13,7 @@
             func `an object id is coded as its hex text`() throws {
                 let text = "0123456789abcdef0123456789abcdef01234567"
                 let id = try Git.Object.ID(text)
-                #expect(Git.Object.ID.serialize(id) == .string(text))
+                #expect(try Git.Object.ID.serialize(id) == .string(text))
                 #expect(try Git.Object.ID.deserialize(.string(text)) == id)
             }
 
