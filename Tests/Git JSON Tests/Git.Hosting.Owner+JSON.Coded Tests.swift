@@ -13,7 +13,7 @@
             @Test
             func `an owner is coded as its name`() throws {
                 let owner = Git.Hosting.Owner(name: "rule-codes")
-                #expect(Git.Hosting.Owner.serialize(owner) == .string("rule-codes"))
+                #expect(try Git.Hosting.Owner.serialize(owner) == .string("rule-codes"))
                 #expect(try Git.Hosting.Owner.deserialize(.string("rule-codes")) == owner)
             }
 
