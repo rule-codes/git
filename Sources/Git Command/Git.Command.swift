@@ -16,7 +16,7 @@ extension Git {
 }
 
 extension Git.Command {
-    public init?(words: [String], input: String? = nil) {
+    public init?(words: [String], input: String? = nil, reading: (Path::Path) -> String? = { _ in nil }) {
         guard words.first == "git" else { return nil }
 
         var directories: [Path::Path] = []
@@ -43,8 +43,14 @@ extension Git.Command {
         let subcommand = rest.popFirst() ?? ""
         self.init(
             directories: directories,
-            effects: Self.effects(of: subcommand, arguments: Array(rest), input: input)
+            effects: Self.effects(of: subcommand, arguments: Array(rest), input: input) { file in
+                file.below(directories).path.flatMap(reading)
+            }
         )
+    }
+
+    public func resolved(_ pathspec: Git.Pathspec) -> Git.Pathspec {
+        pathspec.below(directories)
     }
 }
 

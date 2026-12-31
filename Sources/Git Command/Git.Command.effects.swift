@@ -1,7 +1,12 @@
 internal import Git
 
 extension Git.Command {
-    internal static func effects(of subcommand: String, arguments words: [String], input: String?) -> [Effect] {
+    internal static func effects(
+        of subcommand: String,
+        arguments words: [String],
+        input: String?,
+        reading: (Git.Pathspec) -> String?
+    ) -> [Effect] {
         switch subcommand {
         case "mv":
             return moved(Arguments(words))
@@ -20,13 +25,15 @@ extension Git.Command {
         case "apply":
             return applied(
                 Arguments(words, valued: ["-p", "-C", "--directory", "--exclude", "--include", "--whitespace"]),
-                input: input
+                input: input,
+                reading: reading
             )
 
         case "am":
             return mailed(
                 Arguments(words, valued: ["-p", "-C", "--directory", "--exclude", "--include", "--whitespace"]),
-                input: input
+                input: input,
+                reading: reading
             )
 
         case "stash":
@@ -112,18 +119,26 @@ extension Git.Command {
         return [.restores(paths, from: Source(revision))]
     }
 
-    private static func applied(_ arguments: Arguments, input: String?) -> [Effect] {
+    private static func applied(_ arguments: Arguments, input: String?, reading: (Git.Pathspec) -> String?) -> [Effect] {
         let reports = arguments.has("--check", "--stat", "--numstat", "--summary") && !arguments.has("--apply")
         guard !reports, !arguments.has("--cached") else { return [] }
-        let isFromInput = arguments.operands.allSatisfy { $0 == "-" }
-        return patched(arguments, input: isFromInput ? input : nil)
+        return patched(arguments, input: text(arguments.operands, input: input, reading: reading))
     }
 
-    private static func mailed(_ arguments: Arguments, input: String?) -> [Effect] {
+    private static func mailed(_ arguments: Arguments, input: String?, reading: (Git.Pathspec) -> String?) -> [Effect] {
         if arguments.has("--abort") { return [.tree] }
         if arguments.has("--continue", "-r", "--resolved", "--skip", "--quit", "--show-current-patch") { return [] }
-        let isFromInput = arguments.operands.allSatisfy { $0 == "-" }
-        return patched(arguments, input: isFromInput ? input : nil)
+        return patched(arguments, input: text(arguments.operands, input: input, reading: reading))
+    }
+
+    private static func text(_ operands: [String], input: String?, reading: (Git.Pathspec) -> String?) -> String? {
+        guard !operands.isEmpty else { return input }
+        var text = ""
+        for operand in operands {
+            guard let part = operand == "-" ? input : reading(Git.Pathspec(operand)) else { return nil }
+            text += part + "\n"
+        }
+        return text
     }
 
     private static func patched(_ arguments: Arguments, input: String?) -> [Effect] {

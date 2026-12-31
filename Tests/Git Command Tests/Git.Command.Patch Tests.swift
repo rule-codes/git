@@ -1,5 +1,6 @@
 import Git
 import Git_Command
+import Path
 import Testing
 
 @Suite
@@ -60,6 +61,29 @@ struct `Git.Command.Patch Tests` {
             Self.effects("--- a/Old.swift\n+++ b/New.swift\n", options: ["--directory", folder])
                 == [.writes(Self.pathspec("Sources/New.swift"))]
         )
+    }
+
+    @Test(arguments: ["apply", "am"])
+    func `a patch named as an operand is read below the folders of -C`(_ subcommand: String) {
+        let files = ["/r/s/a.patch": "--- a/A.c\n+++ b/A.c\n", "/r/s/b.patch": "--- a/B.c\n+++ b/B.c"]
+        func effects(_ operands: String...) -> [Git.Command.Effect]? {
+            Git.Command(words: ["git", "-C", "/r", "-C", "s", subcommand] + operands, input: "--- a/C.c\n+++ b/C.c\n") { files[$0.description] }?.effects
+        }
+        let first = Git.Command.Effect.writes(Self.pathspec("A.c"))
+        let second = Git.Command.Effect.writes(Self.pathspec("B.c"))
+        let third = Git.Command.Effect.writes(Self.pathspec("C.c"))
+        #expect(effects("a.patch") == [first])
+        #expect(effects("b.patch", "/r/s/a.patch") == [second, first])
+        #expect(effects("a.patch", "-") == [first, third])
+        #expect(effects() == [third])
+        #expect(effects("a.patch", "none.patch") == [.patch])
+    }
+
+    @Test
+    func `a path is resolved below the folders of -C, and an absolute one stands`() throws {
+        let command = try #require(Git.Command(words: ["git", "-C", "/other", "-C", "/r", "-C", "s", "rm", "A.c"]))
+        #expect(command.resolved(Self.pathspec("A.c")) == Self.pathspec("/r/s/A.c"))
+        #expect(command.resolved(Self.pathspec("/A.c")) == Self.pathspec("/A.c"))
     }
 
     @Test
