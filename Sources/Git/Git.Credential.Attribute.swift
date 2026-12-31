@@ -22,12 +22,16 @@ extension Git.Credential.Attribute {
     }
 }
 
-extension Git.Credential.Attribute: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+extension Git.Credential.Attribute: CustomStringConvertible, CustomDebugStringConvertible {
     public var description: Swift.String { "\(key)=\(shown)" }
 
     public var debugDescription: Swift.String { description }
-
-    public var customMirror: Mirror { Mirror(self, children: ["key": key, "value": shown]) }
 }
+
+#if !hasFeature(Embedded)
+    extension Git.Credential.Attribute: CustomReflectable {
+        public var customMirror: Mirror { Mirror(self, children: ["key": key, "value": shown]) }
+    }
+#endif
 
 extension Git.Credential.Attribute: Swift.Hashable {}

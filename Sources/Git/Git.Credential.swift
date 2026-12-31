@@ -11,12 +11,16 @@ extension Git {
     }
 }
 
-extension Git.Credential: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+extension Git.Credential: CustomStringConvertible, CustomDebugStringConvertible {
     public var description: Swift.String { "\(name):(hidden)" }
 
     public var debugDescription: Swift.String { description }
-
-    public var customMirror: Mirror { Mirror(self, children: ["name": name]) }
 }
+
+#if !hasFeature(Embedded)
+    extension Git.Credential: CustomReflectable {
+        public var customMirror: Mirror { Mirror(self, children: ["name": name]) }
+    }
+#endif
 
 extension Git.Credential: Swift.Hashable {}

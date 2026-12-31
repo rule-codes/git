@@ -62,7 +62,7 @@ extension Git.Credential.Attributes {
     }
 }
 
-extension Git.Credential.Attributes: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+extension Git.Credential.Attributes: CustomStringConvertible, CustomDebugStringConvertible {
     public var description: Swift.String {
         var description = ""
         for attribute in all {
@@ -73,8 +73,12 @@ extension Git.Credential.Attributes: CustomStringConvertible, CustomDebugStringC
     }
 
     public var debugDescription: Swift.String { description }
-
-    public var customMirror: Mirror { Mirror(self, children: ["all": all]) }
 }
+
+#if !hasFeature(Embedded)
+    extension Git.Credential.Attributes: CustomReflectable {
+        public var customMirror: Mirror { Mirror(self, children: ["all": all]) }
+    }
+#endif
 
 extension Git.Credential.Attributes: Swift.Hashable {}
