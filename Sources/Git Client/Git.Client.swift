@@ -648,12 +648,27 @@ extension Git.Client: Swift.Equatable {}
 extension Git.Client: Swift.Hashable {}
 
 extension Git.Client {
+    public func tracked(
+        _ path: Path::Path,
+        at directory: Path::Path,
+        timeout: Swift.Duration
+    ) throws(Error) -> Swift.Bool {
+        try answers(["--literal-pathspecs", "ls-files", "--error-unmatch", "--", path.string], at: directory, timeout: timeout)
+    }
+
     public func ignored(
         _ path: Path::Path,
         at directory: Path::Path,
         timeout: Swift.Duration
     ) throws(Error) -> Swift.Bool {
-        let arguments = ["check-ignore", "-q", "--", path.string]
+        try answers(["check-ignore", "-q", "--", path.string], at: directory, timeout: timeout)
+    }
+
+    private func answers(
+        _ arguments: [Swift.String],
+        at directory: Path::Path,
+        timeout: Swift.Duration
+    ) throws(Error) -> Swift.Bool {
         let result = try result(arguments, at: directory, timeout: timeout)
         switch result.termination {
         case .exited(code: 0):

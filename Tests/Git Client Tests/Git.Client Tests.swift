@@ -366,6 +366,34 @@ extension `Git.Client Tests` {
         }
 
         @Test
+        func `git tracks a path its index holds and no other`() throws {
+            let root = try Git.Fixture.makeRoot()
+
+            defer { Git.Fixture.remove(root) }
+
+            let client = Git.Client()
+            try client.initialize(at: root, worktree: .created)
+            try Git.Fixture.write("added\n", to: try Git.Fixture.path(root, "added.txt"))
+            try Git.Fixture.write("left\n", to: try Git.Fixture.path(root, "left.txt"))
+            try client.add(["added.txt"], at: root)
+
+            #expect(try client.tracked(try Path::Path(validating: "added.txt"), at: root, timeout: .seconds(30)))
+            #expect(try !client.tracked(try Git.Fixture.path(root, "left.txt"), at: root, timeout: .seconds(30)))
+            #expect(try !client.tracked(try Path::Path(validating: "*.txt"), at: root, timeout: .seconds(30)))
+        }
+
+        @Test
+        func `asking outside a repository whether git tracks a path throws`() throws {
+            let root = try Git.Fixture.makeRoot()
+
+            defer { Git.Fixture.remove(root) }
+
+            #expect(throws: Git.Client.Error.self) {
+                try Git.Client().tracked(try Path::Path(validating: "added.txt"), at: root, timeout: .seconds(30))
+            }
+        }
+
+        @Test
         func `asking outside a repository whether git ignores a path throws`() throws {
             let root = try Git.Fixture.makeRoot()
 
