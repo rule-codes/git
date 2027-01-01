@@ -2,10 +2,11 @@ import Git
 import Git_Hosting
 import Interface
 import Source
+import Standard_Library_Extensions_Test_Support
 import Testing
 import Time
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `Git.Hosting Tests` {
     @Test
     func `an interface built from closures answers each operation with its input`() async throws {

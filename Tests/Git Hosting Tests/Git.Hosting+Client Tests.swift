@@ -5,10 +5,11 @@
     import Git_Hosting
     import Git_Hosting_Client
     import Path
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Time
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Git.Hosting+Client Tests` {
         struct Failure: Swift.Error {
             let description: Swift.String

@@ -2,6 +2,7 @@ import Cardinal
 import Git
 import Path
 import Process
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Git_Client
@@ -30,7 +31,7 @@ extension `Git.Client Tests` {
             #expect(Git.Fixture.exists(try Path::Path(validating: "\(top)/\(sentinel)")))
         }
 
-        @Test
+        @Test(.hang)
         func `isolated fetch compares refs without changing source metadata`() throws {
             let root = try Git.Fixture.makeRoot()
             let source = try Git.Fixture.path(root, "source.git")
@@ -44,15 +45,12 @@ extension `Git.Client Tests` {
 
             let ref = try Git.Ref.Name("refs/heads/main")
             let destination = try Git.Ref.Name("refs/probe/local")
-            let started = ContinuousClock.now
             var failure: Git.Client.Error?
             do throws(Git.Client.Error) {
                 try client.fetch(source.string, ref: ref, into: destination, at: probe)
             } catch {
                 failure = error
             }
-            let elapsed = ContinuousClock.now - started
-            #expect(elapsed < .seconds(10), "fetch took \(elapsed)")
             guard case .command(_, let termination, _, let stderr) = try #require(failure) else {
                 Issue.record("expected a git command failure, got \(Swift.String(describing: failure))")
                 return

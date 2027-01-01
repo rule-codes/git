@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Git
@@ -50,7 +51,7 @@ extension `Git.Path Tests` {
         }
 
         #if !os(iOS) && !os(tvOS) && !os(watchOS) && !os(visionOS)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a literal that is no path stops the process`() async {
                 await #expect(processExitsWith: .success) { _ = "a" as Git.Path }
                 await #expect(processExitsWith: .failure) { _ = "" as Git.Path }

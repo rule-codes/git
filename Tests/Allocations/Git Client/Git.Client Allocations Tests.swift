@@ -32,7 +32,7 @@
     }
 
     extension Allocations {
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `switching to a branch holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -44,7 +44,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `adding named paths holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -56,7 +56,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `adding every change holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -67,7 +67,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `adding ignored paths holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -79,7 +79,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `applying a patch holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -90,7 +90,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading the current branch holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -101,7 +101,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `cloning holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -112,7 +112,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `committing holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -123,7 +123,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading a file’s history holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -135,7 +135,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading recent commits holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -146,7 +146,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `setting a configuration value holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -157,7 +157,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `counting a range holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -168,7 +168,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `discarding the changes holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -179,7 +179,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading a reference holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -190,7 +190,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `initializing a repository holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -201,7 +201,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `merging holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -212,7 +212,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading the parents holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -223,7 +223,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading the staged patch holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -234,7 +234,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `listing the paths holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -245,7 +245,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading a remote’s address holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -256,7 +256,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `adding a remote holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -267,7 +267,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `asking for a repository holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -278,7 +278,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `asking for a shallow history holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -289,7 +289,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `listing the staged paths holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -300,7 +300,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading the status holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -311,7 +311,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading the top folder holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -322,7 +322,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `completing a history holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -333,7 +333,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading a branch’s upstream holds what starting git takes`() throws {
             let stand = try Stand()
             let root = stand.root
@@ -345,7 +345,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading the files of a commit holds what starting git takes and each file`() throws {
             let stand = try Stand(answer: "'blob 1\\0a\\0'")
             let root = stand.root

@@ -1,4 +1,5 @@
 import Git
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `Git.Remote.Location Tests` {
@@ -15,7 +16,7 @@ import Testing
     }
 
     #if !os(iOS) && !os(tvOS) && !os(watchOS) && !os(visionOS)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a literal that is no remote location stops the process`() async {
             await #expect(processExitsWith: .success) { _ = "a" as Git.Remote.Location }
             await #expect(processExitsWith: .failure) { _ = "" as Git.Remote.Location }
