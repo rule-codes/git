@@ -11,3 +11,13 @@ extension Git {
         }
     }
 }
+
+extension Git.Repository {
+    public init?(_ text: some Swift.StringProtocol) {
+        guard let slash = text.utf8.firstIndex(of: UInt8(ascii: "/")) else { return nil }
+        let owner = text[..<slash]
+        let name = text[text.utf8.index(after: slash)...]
+        guard !owner.isEmpty, !name.isEmpty, !name.utf8.contains(UInt8(ascii: "/")) else { return nil }
+        self.init(owner: Git.Hosting.Owner(name: Swift.String(owner)), name: Swift.String(name))
+    }
+}
