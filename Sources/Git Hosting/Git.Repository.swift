@@ -21,3 +21,7 @@ extension Git.Repository {
         self.init(owner: Git.Hosting.Owner(name: Swift.String(owner)), name: Swift.String(name))
     }
 }
+
+extension Git.Repository: Swift.CustomStringConvertible {
+    public var description: Swift.String { "\(owner.name)/\(name)" }
+}

@@ -10,6 +10,11 @@ import Testing
         #expect(Git.Repository("x\(text)".dropFirst()) == repository)
     }
 
+    @Test(arguments: ["owner/name", "Owner/a.b-c", "o/é"])
+    func `a repository is written as it is read`(_ text: String) {
+        #expect(Git.Repository(text)?.description == text)
+    }
+
     @Test(arguments: ["", "/", "owner", "owner/", "/name", "owner//name", "owner/name/", "host/owner/name"])
     func `text that is not one owner and one name is no repository`(_ text: String) {
         #expect(Git.Repository(text) == nil)
