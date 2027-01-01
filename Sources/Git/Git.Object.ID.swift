@@ -16,6 +16,10 @@ extension Git.Object {
             self.rawValue = rawValue
         }
 
+        package init(digits: String) {
+            rawValue = digits
+        }
+
         public init?(rawValue: String) {
             do throws(Error) {
                 try self.init(rawValue)

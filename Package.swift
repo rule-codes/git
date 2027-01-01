@@ -18,14 +18,22 @@ let package = Package(
         .library(name: "Git Hosting", targets: ["Git Hosting"]),
         .library(name: "Git Hosting Client", targets: ["Git Hosting Client"]),
         .library(name: "Git JSON", targets: ["Git JSON"]),
+        .library(name: "Git Pack", targets: ["Git Pack"]),
     ],
     traits: [
         .trait(name: "JSON", description: "Git JSON, which codes Git's values as JSON and takes json"),
         .trait(name: "Checkouts", description: "Git Hosting Client: the checkouts in one folder answer Git.Hosting, over Git.Client and file-system"),
+        .trait(name: "Pack", description: "Git Pack, which reads git's pack files without git and takes crc, ietf-rfc-1950 and nist-fips-180"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/binary", branch: "main"),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/crc", branch: "main"),
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-1950", branch: "main"),
+        .package(url: "https://github.com/rule-codes/nist-fips-180", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -85,6 +93,32 @@ let package = Package(
                 .target(name: "Git"),
                 .target(name: "Git Hosting"),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["JSON"])),
+            ]
+        ),
+        .target(
+            name: "Git Pack",
+            dependencies: [
+                .target(name: "Git"),
+                .product(name: "Binary", package: "binary", condition: .when(traits: ["Pack"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Pack"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Pack"])),
+                .product(name: "CRC", package: "crc", condition: .when(traits: ["Pack"])),
+                .product(name: "IETF RFC 1950", package: "ietf-rfc-1950", condition: .when(traits: ["Pack"])),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180", condition: .when(traits: ["Pack"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Pack"])),
+            ]
+        ),
+        .testTarget(
+            name: "Git Pack Tests",
+            dependencies: [
+                .target(name: "Git"),
+                .target(name: "Git Pack"),
+                .product(name: "Binary", package: "binary", condition: .when(traits: ["Pack"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Pack"])),
+                .product(name: "CRC", package: "crc", condition: .when(traits: ["Pack"])),
+                .product(name: "IETF RFC 1950", package: "ietf-rfc-1950", condition: .when(traits: ["Pack"])),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180", condition: .when(traits: ["Pack"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Pack"])),
             ]
         ),
         .testTarget(
