@@ -1,52 +1,52 @@
 [
   {
     "place": "Sources/Git/Git.Branch.swift init precondition",
-    "digest": "05304aa77a8c6123-f2a0c42816b86ebf",
+    "digest": "328c987e9782ecdf-10b4648164f87aee",
     "claim": "precondition",
     "reason": "init(stringLiteral:) is fixed by ExpressibleByStringLiteral, which can neither throw nor give nothing. A text that is not known to be a branch goes to init(_:), which throws, or to init(rawValue:). The exit test 'a literal that is no branch stops the process' holds the boundary.",
-    "writer": 9781
+    "writer": 11727
   },
   {
     "place": "Sources/Git/Git.Path.swift init precondition",
-    "digest": "035ac8777f747171-88d8a8bc8a4ec7ed",
+    "digest": "ee801c4fb5a51570-fb7922933977656f",
     "claim": "precondition",
     "reason": "init(stringLiteral:) is fixed by ExpressibleByStringLiteral, which can neither throw nor give nothing. A text that is not known to be a path goes to init(_:), which throws, or to init(rawValue:). The exit test 'a literal that is no path stops the process' holds the boundary.",
-    "writer": 9781
+    "writer": 11727
   },
   {
     "place": "Sources/Git/Git.Remote.Location.swift init precondition",
-    "digest": "2b69105d2088c9bf-9985aa27447221e2",
+    "digest": "0fd9333b2befcbce-c06943fc92a8ec65",
     "claim": "precondition",
     "reason": "init(stringLiteral:) is fixed by ExpressibleByStringLiteral, which can neither throw nor give nothing. A text that is not known to be a remote location goes to init(_:), which throws, or to init(rawValue:). The exit test 'a literal that is no remote location stops the process' holds the boundary.",
-    "writer": 9781
+    "writer": 11727
   },
   {
     "place": "Sources/Git/Git.Status.swift parse index",
-    "digest": "23df2315905043c1-16a6c65dc93b9f4f",
+    "digest": "1a5684baa6072d43-a5bc5549e91a72a7",
     "claim": "safe",
     "reason": "`space` comes from `rest.popFirst()`. rest starts as `bytes.indices` and only gets smaller: popFirst takes from its front, and path(in:from:) sets it to the indices of an end part of `bytes[rest]`. So each of its numbers is an index of bytes. A reader that takes from a slice, which the tool can prove, took 7% longer for each entry.",
-    "writer": 9781
+    "writer": 11727
   },
   {
     "place": "Sources/Git/Git.Status.swift parse index",
-    "digest": "9dce64ddaa155d13-16a6c65dc93b9f4f",
+    "digest": "e0f1620088f491fd-a5bc5549e91a72a7",
     "claim": "safe",
     "reason": "`start` comes from `rest.popFirst()`. rest starts as `bytes.indices` and only gets smaller: popFirst takes from its front, and path(in:from:) sets it to the indices of an end part of `bytes[rest]`. So each of its numbers is an index of bytes. A reader that takes from a slice, which the tool can prove, took 7% longer for each entry.",
-    "writer": 9781
+    "writer": 11727
   },
   {
     "place": "Sources/Git/Git.Status.swift parse index",
-    "digest": "eb2bdf429b2b1a49-16a6c65dc93b9f4f",
+    "digest": "285211b0f67433a7-a5bc5549e91a72a7",
     "claim": "safe",
     "reason": "`position` comes from `rest.popFirst()`. rest starts as `bytes.indices` and only gets smaller: popFirst takes from its front, and path(in:from:) sets it to the indices of an end part of `bytes[rest]`. So each of its numbers is an index of bytes. A reader that takes from a slice, which the tool can prove, took 7% longer for each entry.",
-    "writer": 9781
+    "writer": 11727
   },
   {
     "place": "Sources/Git/Git.Status.swift path index",
-    "digest": "0b85b97d4dd424fb-807b8f9e81ecfa4d",
+    "digest": "d5ad0c3529683c7b-d0a06088f138de05",
     "claim": "safe",
     "reason": "rest is a part of `bytes.indices`: parse(_:) starts it there and hands over the same bytes each time, popFirst takes from its front, and this function sets it to the indices of an end part of `bytes[rest]`. A reader that takes from a slice, which the tool can prove, took 7% longer for each entry.",
-    "writer": 9781
+    "writer": 11727
   },
   {
     "place": "Sources/Git Client/Git.Client.swift Git.Client.captured unrun",
