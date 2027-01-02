@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "Git Client", targets: ["Git Client"]),
         .library(name: "Git Command", targets: ["Git Command"]),
         .library(name: "Git Hosting", targets: ["Git Hosting"]),
+        .library(name: "Git Hosting Test Support", targets: ["Git Hosting Test Support"]),
         .library(name: "Git Hosting Client", targets: ["Git Hosting Client"]),
         .library(name: "Git JSON", targets: ["Git JSON"]),
         .library(name: "Git Pack", targets: ["Git Pack"]),
@@ -108,6 +109,15 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Pack"])),
             ]
         ),
+        .target(
+            name: "Git Hosting Test Support",
+            dependencies: [
+                .target(name: "Git"),
+                .target(name: "Git Hosting"),
+                .product(name: "Cardinal Test Support", package: "cardinal"),
+                .product(name: "Time Test Support", package: "time"),
+            ]
+        ),
         .testTarget(
             name: "Git Pack Tests",
             dependencies: [
@@ -145,6 +155,8 @@ let package = Package(
                 .target(name: "Git Hosting"),
                 .target(name: "Git Client"),
                 .target(name: "Git Hosting Client"),
+                .target(name: "Git Hosting Test Support"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Source", package: "source"),
