@@ -39,7 +39,7 @@
             var entries = try entries()
             entries[0].position = 0x8000_0000
             let index = try Git.Pack.Index(Fixture.index(entries, pack: Fixture.names, larges: [0x1_2345_6789]))
-            #expect(index.entries[0].position == Ordinal(0x1_2345_6789 as UInt))
+            #expect(index.entries[0].position == Ordinal(0x1_2345_6789))
         }
 
         @Test

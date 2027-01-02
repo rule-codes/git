@@ -65,7 +65,7 @@
                 id: id,
                 kind: kind,
                 position: records[place].position,
-                size: Cardinal(UInt(bitPattern: content.count)),
+                size: Cardinal(counting: content),
                 base: base.flatMap { found[$0]?.id }
             )
             if places[id] == nil { places[id] = place }
