@@ -25,3 +25,9 @@ extension Git.Repository {
 extension Git.Repository: Swift.CustomStringConvertible {
     public var description: Swift.String { "\(owner.name)/\(name)" }
 }
+
+extension Git.Repository: RawRepresentable {
+    public init?(rawValue: Swift.String) { self.init(rawValue) }
+
+    public var rawValue: Swift.String { description }
+}
