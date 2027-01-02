@@ -5,10 +5,14 @@
 
     extension Git.Object.ID {
         public init(of content: [Byte], kind: Git.Object.Kind) {
-            var hasher = NIST.FIPS.`180`.SHA1.Hasher()
-            hasher.update([Byte](utf8: "\(kind) \(content.count)\0"))
+            var hasher = NIST.FIPS.`180`.SHA1.Hasher(kind: kind, size: content.count)
             hasher.update(content)
             self.init(digits: hasher.finalize().hex)
+        }
+
+        init(_ name: Git.Pack.Name) {
+            guard let digest = NIST.FIPS.`180`.Digest(bytes: [Byte](name)) else { preconditionFailure("A name has 20 bytes") }
+            self.init(digits: digest.hex)
         }
     }
 #endif

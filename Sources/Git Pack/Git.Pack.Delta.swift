@@ -2,6 +2,7 @@
     public import Byte
     public import Cardinal
     public import Git
+    import Ordinal
 
     extension Git.Pack {
         public struct Delta: Sendable, Equatable, Hashable {
@@ -25,6 +26,7 @@
             guard Int(clamping: base) == content.count else { throw .base(base) }
             let size = Int(clamping: size)
             var result: [Byte] = []
+            result.reserveCapacity(min(size, content.count + instructions.count))
             var reader = Git.Pack.Reader(instructions)
             while let instruction = reader.next() {
                 if instruction & 0x80 != 0 {
@@ -41,6 +43,21 @@
             }
             guard result.count == size else { throw .size(self.size) }
             return result
+        }
+
+        static func content(
+            of instructions: [Byte],
+            over base: [Byte],
+            limit: Int,
+            at position: Ordinal
+        ) throws(Git.Pack.Error) -> [Byte] {
+            do throws(Error) {
+                let delta = try Self(instructions)
+                if Int(clamping: delta.size) <= limit { return try delta.apply(to: base) }
+            } catch {
+                throw .delta(error, at: position)
+            }
+            throw .limit(position)
         }
     }
 #endif

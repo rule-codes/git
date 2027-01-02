@@ -21,6 +21,7 @@
             case missing([Git.Object.ID])
             case circular([Git.Object.ID])
             case index(Ordinal)
+            case name(Git.Object.ID)
             case foreign(NIST.FIPS.`180`.Digest)
         }
     }
@@ -44,6 +45,7 @@
             case .missing(let objects): "The pack is incomplete, it lacks \(objects)"
             case .circular(let objects): "The pack has deltas that lead back to themselves: \(objects)"
             case .index(let position): "The index does not agree with the pack at byte \(position)"
+            case .name(let object): "The content given for the object \(object) is not its content"
             case .foreign(let checksum): "The index belongs to the pack with the checksum \(checksum.hex)"
             }
         }

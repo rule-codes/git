@@ -263,6 +263,7 @@
                 (.missing([id, id]), "The pack is incomplete, it lacks [\(id), \(id)]"),
                 (.circular([id]), "The pack has deltas that lead back to themselves: [\(id)]"),
                 (.index(1), "The index does not agree with the pack at byte 1"),
+                (.name(id), "The content given for the object \(id) is not its content"),
                 (.foreign(digest), "The index belongs to the pack with the checksum \(hex)"),
             ]
             for (error, text) in texts { #expect(error.description == text) }

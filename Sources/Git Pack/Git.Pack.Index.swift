@@ -85,17 +85,17 @@
     }
 
     extension Git.Pack.Index {
-        func check(_ records: [Git.Pack.Record], in bytes: [Byte], checksum: NIST.FIPS.`180`.Digest) throws(Git.Pack.Error) {
+        func check(_ table: Git.Pack.Table, in bytes: [Byte], checksum: NIST.FIPS.`180`.Digest) throws(Git.Pack.Error) {
             guard self.checksum == checksum else { throw .foreign(self.checksum) }
             let ordered = entries.sorted { $0.position < $1.position }
-            for (record, entry) in zip(records, ordered) {
+            for (place, entry) in zip(0..<table.count, ordered) {
                 guard
-                    record.position == entry.position,
-                    CRC<UInt32>.checksum(bytes[record.start..<record.end], .v42) == entry.checksum
-                else { throw .index(record.position) }
+                    table.position(place) == entry.position,
+                    CRC<UInt32>.checksum(bytes[table.range(place)], .v42) == entry.checksum
+                else { throw .index(table.position(place)) }
             }
-            if records.count > ordered.count { throw .index(records[ordered.count].position) }
-            if ordered.count > records.count { throw .index(ordered[records.count].position) }
+            if table.count > ordered.count { throw .index(table.position(ordered.count)) }
+            if ordered.count > table.count { throw .index(ordered[table.count].position) }
         }
 
         func check(_ found: [Git.Pack.Entry]) throws(Git.Pack.Error) {
